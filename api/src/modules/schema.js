@@ -1,4 +1,8 @@
+let schemaReady = false;
+
 export async function ensureSchema(env) {
+  if (schemaReady) return;
+
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS MaintenanceLog (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -6,14 +10,16 @@ export async function ensureSchema(env) {
       Component TEXT,
       Action TEXT,
       Remarks TEXT,
-      Odometer INTEGER
+      Odometer INTEGER,
+      Cost REAL
     )`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS FuelLog (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       Date TEXT,
       Odometer INTEGER,
       Liters REAL,
-      IsFullTank BOOLEAN
+      IsFullTank BOOLEAN,
+      Cost REAL
     )`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS Config (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,4 +33,16 @@ export async function ensureSchema(env) {
       Value TEXT
     )`)
   ]);
+
+  const fuelCols = await env.DB.prepare("PRAGMA table_info(FuelLog)").all();
+  if (!fuelCols.results.some(c => c.name === "Cost")) {
+    await env.DB.prepare("ALTER TABLE FuelLog ADD COLUMN Cost REAL").run();
+  }
+
+  const maintCols = await env.DB.prepare("PRAGMA table_info(MaintenanceLog)").all();
+  if (!maintCols.results.some(c => c.name === "Cost")) {
+    await env.DB.prepare("ALTER TABLE MaintenanceLog ADD COLUMN Cost REAL").run();
+  }
+
+  schemaReady = true;
 }
