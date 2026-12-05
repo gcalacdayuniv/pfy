@@ -1,7 +1,6 @@
 import { corsHeaders, jsonResponse } from "./modules/cors.js";
 import { handleGetDashboard } from "./modules/dashboard.js";
 import { handleRecordPost } from "./modules/records.js";
-import { handleBulkMigrate } from "./modules/migrate.js";
 
 export default {
   async fetch(request, env) {
@@ -17,11 +16,6 @@ export default {
       if (request.method === "POST") {
         const formData = await request.formData();
         const type = formData.get("type");
-
-        if (type === "bulk_migrate") {
-          return await handleBulkMigrate(formData, env);
-        }
-
         return await handleRecordPost(type, formData, env);
       }
 
