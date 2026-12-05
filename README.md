@@ -17,21 +17,21 @@ This repository contains the **Moto Tracker** PWA and its serverless API, hosted
 
 ## 2. Repository Structure
 
-Both Cloudflare Workers deploy from this single GitHub repository using separate **Root directory** settings in Cloudflare Workers Builds.
+Both Cloudflare Workers deploy from this single GitHub repository using separate **Root directory** and **Build watch paths** settings in Cloudflare Workers Builds.
 
 ```text
-moto-tracker-repo/
+pfy/
 ├── README.md
-├── frontend/                   # Static Worker (Root directory: /frontend)
+├── frontend/                   # Static Worker (Root: /frontend, Watch: frontend/**)
 │   ├── wrangler.jsonc
 │   └── public/
 │       └── index.html          # PWA frontend (Vanilla HTML/CSS/JS)
-└── api/                        # API Worker (Root directory: /api)
+└── api/                        # API Worker (Root: /api, Watch: api/**)
     ├── wrangler.jsonc
     └── src/
         ├── index.js            # Request router & entry point
         └── modules/
             ├── cors.js         # CORS headers & JSON response helper
+            ├── schema.js       # Auto-creates D1 tables if missing
             ├── dashboard.js    # GET handler (reads all tables)
-            ├── records.js      # POST handler (maintenance, fuel, config, PIN)
-            └── migrate.js      # POST handler (bulk_migrate from Sheets)
+            └── records.js      # POST handler (maintenance, fuel, config, PIN)
