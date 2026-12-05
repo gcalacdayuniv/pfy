@@ -1,7 +1,10 @@
 {
   "name": "pfy",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-05",
+  "keep_vars": true,
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   }
 }
