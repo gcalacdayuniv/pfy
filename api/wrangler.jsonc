@@ -1,0 +1,12 @@
+{
+  "name": "moto-db-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-05",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "moto-db",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ]
+}
