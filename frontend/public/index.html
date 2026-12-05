@@ -52,6 +52,7 @@
     .btn-container { text-align: center; margin-top: 25px; }
     button { padding: 12px 28px; background-color: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; width: 100%; margin-bottom: 10px; }
     button.secondary { background-color: #e5e7eb; color: #1f2937; }
+    button.secondary:hover { background-color: #d1d5db; }
     button:hover { background-color: var(--primary-hover); }
     button:disabled { background-color: #9ca3af; cursor: not-allowed; }
 
@@ -120,9 +121,32 @@
       <span class="close-modal" onclick='closeModal("menuModal")'>&times;</span>
       <h2 style="margin-top:0;">Menu</h2>
       <div class="btn-container">
-        <button onclick="openAddCompModal()" style="margin-bottom: 15px;">Add New Component</button>
+        <button onclick="openAddCompModal()">Add New Component</button>
         <button onclick="openChangePinModal()" class="secondary">Change PIN</button>
+        <button onclick="openMigrateModal()" class="secondary">Migrate from Old DB</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MIGRATE DB MODAL -->
+  <div class="modal-overlay" id="migrateModal">
+    <div class="modal-content">
+      <span class="close-modal" onclick='closeModal("migrateModal")'>&times;</span>
+      <h2 style="margin-top:0;">Migrate from Old DB</h2>
+      <form id="migrateForm">
+        <div class="form-group">
+          <label>Old API URL</label>
+          <input id="oldApiUrl" type="url" required value="https://moto-db-api.gcalacdayjr.workers.dev" />
+        </div>
+        <div class="form-group">
+          <label>New DB PIN (default: 1234)</label>
+          <input id="migratePin" type="password" pattern="[0-9]*" inputmode="numeric" required placeholder="1234" />
+        </div>
+        <div class="btn-container">
+          <button type="submit" id="submitMigrateBtn">Start Migration</button>
+        </div>
+      </form>
+      <div id="migrateStatus" style="text-align: center; margin-top: 15px; font-size: 14px;"></div>
     </div>
   </div>
 
@@ -236,7 +260,7 @@
     link.href = URL.createObjectURL(manifestBlob);
     document.head.appendChild(link);
 
-    const WEB_APP_URL = "https://moto-db-api.gcalacdayjr.workers.dev";
+    const WEB_APP_URL = "https://pfy-api.plv.workers.dev";
 
     let globalMaxOdo = 0;
     let globalMaintenanceData = [];
@@ -274,6 +298,11 @@
     window.onclick = function(e) { if (e.target.className === "modal-overlay") e.target.style.display = "none"; };
 
     function openMenuModal() { document.getElementById("menuModal").style.display = "flex"; }
+    function openMigrateModal() {
+      closeModal("menuModal");
+      document.getElementById("migrateModal").style.display = "flex";
+      document.getElementById("migrateStatus").innerText = "";
+    }
     function openAddCompModal() {
       closeModal("menuModal");
       document.getElementById("addCompModal").style.display = "flex";
@@ -324,6 +353,58 @@
       const el = document.getElementById("prevRemarkText");
       el.style.display = el.style.display === "none" ? "block" : "none";
     }
+
+    document.getElementById("migrateForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitMigrateBtn");
+      const status = document.getElementById("migrateStatus");
+      const oldUrl = document.getElementById("oldApiUrl").value.trim().replace(/\/+$/, "");
+      const pin = document.getElementById("migratePin").value.trim();
+
+      btn.disabled = true;
+      status.style.color = "var(--text-main)";
+      status.innerText = "Fetching data from old DB...";
+
+      try {
+        const oldRes = await fetch(oldUrl);
+        if (!oldRes.ok) throw new Error("Failed to read old DB (" + oldRes.status + ")");
+        const oldData = await oldRes.json();
+
+        const sortAsc = arr => [...(arr || [])].sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+        const payload = {
+          fuel: sortAsc(oldData.fuel),
+          maintenance: sortAsc(oldData.maintenance),
+          config: sortAsc(oldData.config),
+          settings: oldData.settings || []
+        };
+
+        status.innerText = "Uploading to new DB...";
+        const body = new URLSearchParams();
+        body.append("type", "bulk_migrate");
+        body.append("pin", pin);
+        body.append("payload", JSON.stringify(payload));
+
+        const newRes = await fetch(WEB_APP_URL, { method: "POST", body });
+        const result = await newRes.json();
+        if (!newRes.ok) throw new Error(result.error || "Migration failed (" + newRes.status + ")");
+
+        localStorage.removeItem(PIN_KEY);
+        status.style.color = "#10b981";
+        status.innerText = `Migrated ${result.counts.fuel} fuel, ${result.counts.maintenance} maintenance, ${result.counts.config} components.`;
+
+        setTimeout(() => {
+          closeModal("migrateModal");
+          btn.disabled = false;
+          this.reset();
+          document.getElementById("oldApiUrl").value = oldUrl;
+          loadDashboardData();
+        }, 1200);
+      } catch (err) {
+        status.style.color = "#ef4444";
+        status.innerText = err.message;
+        btn.disabled = false;
+      }
+    });
 
     function handleFormSubmit(formId, typeStr, btnId, statusId) {
       document.getElementById(formId).addEventListener("submit", function(e) {
