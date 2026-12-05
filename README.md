@@ -22,8 +22,10 @@ Both Cloudflare Workers deploy from this single GitHub repository using separate
 ```text
 pfy/
 ├── README.md
-├── frontend/                   # Static Worker (Root: /frontend, Watch: frontend/**)
+├── frontend/                   # Static Assets + API Proxy Worker (Root: /frontend, Watch: frontend/**)
 │   ├── wrangler.jsonc
+│   ├── src/
+│   │   └── index.js            # Proxies /api to secret env.API_URL, serves static assets otherwise
 │   └── public/
 │       └── index.html          # PWA frontend (Vanilla HTML/CSS/JS)
 └── api/                        # API Worker (Root: /api, Watch: api/**)
