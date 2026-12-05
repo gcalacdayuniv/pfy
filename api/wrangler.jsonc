@@ -2,11 +2,12 @@
   "name": "pfy-api",
   "main": "src/index.js",
   "compatibility_date": "2026-12-05",
+  "keep_vars": true,
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "moto",
-      "database_id": "a5552726-2d85-4699-9d3c-7676b8284ba6"
+      "database_name": "YOUR_NEW_D1_DATABASE_NAME",
+      "database_id": "YOUR_NEW_D1_DATABASE_ID"
     }
   ]
 }
