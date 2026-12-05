@@ -5,8 +5,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "moto-db",
-      "database_id": "YOUR_D1_DATABASE_ID"
+      "database_name": "moto",
+      "database_id": "a5552726-2d85-4699-9d3c-7676b8284ba6"
     }
   ]
 }
