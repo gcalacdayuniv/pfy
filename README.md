@@ -34,6 +34,7 @@ pfy/
         ├── index.js            # Request router & entry point
         └── modules/
             ├── cors.js         # CORS headers & JSON response helper
-            ├── schema.js       # Auto-creates D1 tables if missing
+            ├── schema.js       # Auto-creates D1 tables & Cost columns if missing
             ├── dashboard.js    # GET handler (reads all tables)
-            └── records.js      # POST handler (maintenance, fuel, config, PIN)
+            ├── records.js      # POST handler (maintenance, fuel, config, PIN, finance_settings)
+            └── finance.js      # Read-only /v1/<token> POST/OPTIONS endpoint for My Finances
