@@ -1,5 +1,5 @@
 {
-  "name": "moto-db-api",
+  "name": "pfy-api",
   "main": "src/index.js",
   "compatibility_date": "2026-12-05",
   "d1_databases": [
