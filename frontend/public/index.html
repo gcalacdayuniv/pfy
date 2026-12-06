@@ -320,7 +320,7 @@
     link.href = URL.createObjectURL(manifestBlob);
     document.head.appendChild(link);
 
-    const WEB_APP_URL = "https://pfy-api.plv.workers.dev/";
+    const WEB_APP_URL = "/api";
 
     let globalMaxOdo = 0;
     let globalMaintenanceData = [];
@@ -453,8 +453,13 @@
         data.append("type", typeStr);
 
         fetch(WEB_APP_URL, { method: "POST", body: data })
-          .then(res => {
-            if (!res.ok) throw new Error("Request failed");
+          .then(async res => {
+            const text = await res.text();
+            let parsed = {};
+            try { parsed = JSON.parse(text); } catch {}
+            if (!res.ok || parsed.error) {
+              throw new Error(parsed.error || `HTTP ${res.status}`);
+            }
             status.style.color = "#10b981";
             status.innerText = "Saved!";
             if (typeStr === "change_pin") {
@@ -469,9 +474,9 @@
               loadDashboardData();
             }, 800);
           })
-          .catch(() => {
+          .catch(err => {
             status.style.color = "#ef4444";
-            status.innerText = "Error saving record.";
+            status.innerText = `Error: ${err.message}`;
             btn.disabled = false;
           });
       });
@@ -492,7 +497,19 @@
       `;
 
       fetch(WEB_APP_URL)
-        .then(res => res.json())
+        .then(async res => {
+          const text = await res.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch {
+            throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+          }
+          if (!res.ok || data.error) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          return data;
+        })
         .then(data => {
           if (data.settings) {
             const pinObj = data.settings.find(s => s.Setting === "PIN");
@@ -625,8 +642,8 @@
             container.appendChild(card);
           });
         })
-        .catch(() => {
-          container.innerHTML = '<p style="text-align:center; color:#ef4444;">Error loading data.</p>';
+        .catch(err => {
+          container.innerHTML = `<p style="text-align:center; color:#ef4444;">Error loading data: ${err.message}</p>`;
         });
     }
 
