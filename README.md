@@ -25,7 +25,7 @@ pfy/
 ├── frontend/                   # Static Assets + API Proxy Worker (Root: /frontend, Watch: frontend/**)
 │   ├── wrangler.jsonc
 │   ├── src/
-│   │   └── index.js            # Proxies /api to secret env.API_URL, serves static assets otherwise
+│   │   └── index.js            # Proxies /api to env.API or env.API_URL, serves static assets otherwise
 │   └── public/
 │       └── index.html          # PWA frontend (Vanilla HTML/CSS/JS)
 └── api/                        # API Worker (Root: /api, Watch: api/**)
@@ -34,7 +34,7 @@ pfy/
         ├── index.js            # Request router & entry point
         └── modules/
             ├── cors.js         # CORS headers & JSON response helper
-            ├── schema.js       # Auto-creates D1 tables & Cost columns if missing
+            ├── schema.js       # Ensures Cost columns exist on FuelLog & MaintenanceLog
             ├── dashboard.js    # GET handler (reads all tables)
             ├── records.js      # POST handler (maintenance, fuel, config, PIN, finance_settings)
-            └── finance.js      # Read-only /v1/<token> POST/OPTIONS endpoint for My Finances
+            └── finance.js      # Read-only JSON POST/OPTIONS handler for My Finances
