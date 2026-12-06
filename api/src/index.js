@@ -6,13 +6,19 @@ import { handleFinanceRequest } from "./modules/finance.js";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const pathname = url.pathname.replace(/\/+$/, "") || "/";
+    const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
 
-    if (url.pathname.startsWith("/v1/")) {
-      return await handleFinanceRequest(request, env, url);
+    if (pathname === "/finance") {
+      return await handleFinanceRequest(request, env);
     }
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    if (request.method === "POST" && contentType.includes("application/json")) {
+      return await handleFinanceRequest(request, env);
     }
 
     try {
