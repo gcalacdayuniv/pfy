@@ -21,18 +21,6 @@ function financeJson(data, status = 200) {
   });
 }
 
-function tokensMatch(provided, expected) {
-  if (!provided || !expected) return false;
-  const a = new TextEncoder().encode(provided);
-  const b = new TextEncoder().encode(expected);
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a[i] ^ b[i];
-  }
-  return diff === 0;
-}
-
 function formatIsoDate(dateStr) {
   if (!dateStr) return null;
   const str = String(dateStr).trim();
@@ -79,18 +67,7 @@ function applyOptionalFields(tx, cfg) {
   return tx;
 }
 
-export async function handleFinanceRequest(request, env, url) {
-  const expectedToken = (env.FINANCE_API_TOKEN || "").trim();
-  const pathToken = url.pathname.slice("/v1/".length).replace(/\/+$/, "");
-
-  if (!expectedToken) {
-    return financeJson({ success: false, message: "Finance API token is not configured" }, 500);
-  }
-
-  if (!tokensMatch(pathToken, expectedToken)) {
-    return financeJson({ success: false, message: "Not found" }, 404);
-  }
-
+export async function handleFinanceRequest(request, env) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: preflightHeaders });
   }
