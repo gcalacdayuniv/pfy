@@ -100,7 +100,9 @@ CREATE TABLE Settings (
 - **Timestamps:** Generated server-side in `Asia/Manila` timezone (`MM/dd/yyyy HH:mm:ss`).
 - **Ordering:** `GET` queries return `MaintenanceLog` and `FuelLog` ordered by `id DESC` (index `0` is always the **newest** record; higher indices are older records).
 - **Booleans:** SQLite stores `IsFullTank` as `1` or `0`. Frontend checks must handle `1`, `"1"`, and `true`.
-- **Finance Config:** Stored as JSON in `Settings` under `Setting = 'FINANCE_CONFIG'` with `fuel` and `maintenance` sub-objects (`project_name`, `regularity`, `necessity`, `exclude`).
+- **Finance Config:** Stored as JSON in `Settings` under `Setting = 'FINANCE_CONFIG'` with `fuel` and `maintenance` sub-objects (`main_group`, `sub_group_1`, `sub_group_2`, `regularity`, `necessity`, `exclude`). Defaults:
+  - Fuel: `Personal` → `Transportation` → `Gas`
+  - Maintenance: `Personal` → `Transportation` → `Click 150i - PFY`
 
 ---
 
@@ -109,7 +111,7 @@ CREATE TABLE Settings (
 ### Backend (`api/`)
 - **CORS:** Every response (including `OPTIONS` preflight with status `204` and error responses) must include CORS headers.
 - **Moto Tracker POST (`/` with form-encoded body):** Requests arrive as `FormData` / `application/x-www-form-urlencoded` with a `type` field (`maintenance`, `fuel`, `config_add`, `config_edit`, `change_pin`, `finance_settings`).
-- **My Finances POST (`/` with `Content-Type: application/json`, or `/finance`):** Strictly read-only, tokenless. Answers `OPTIONS` with `204`, verifies `POST` JSON `action === "ProfessionalFinanceDashboard"`, and returns only `FuelLog` and `MaintenanceLog` rows where `Cost > 0` (max 5,000 rows).
+- **My Finances POST (`/` with `Content-Type: application/json`, or `/finance`):** Strictly read-only, tokenless. Answers `OPTIONS` with `204`, verifies `POST` JSON `action === "ProfessionalFinanceDashboard"`, and returns only `FuelLog` and `MaintenanceLog` rows where `Cost > 0` (max 5,000 rows), with `main_group`, `sub_group_1`, and `sub_group_2` (no `project_name`).
 - **New Features:** Add new domain handlers as dedicated files inside `api/src/modules/` and wire them through `api/src/index.js`.
 
 ### Frontend (`frontend/`)
