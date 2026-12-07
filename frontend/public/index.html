@@ -43,19 +43,31 @@
     .digital-lbl { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
 
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; align-items: center; justify-content: center; overflow-y: auto; padding: 20px 0; }
-    .modal-content { background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 400px; color: #1f2937; position: relative; margin: auto; max-height: 88vh; overflow-y: auto; }
+    .modal-content { background: white; padding: 26px; border-radius: 16px; width: 92%; max-width: 480px; color: #1f2937; position: relative; margin: auto; max-height: 88vh; overflow-y: auto; box-sizing: border-box; }
     .close-modal { position: absolute; top: 15px; right: 20px; cursor: pointer; font-size: 28px; font-weight: bold; color: #6b7280; line-height: 1; }
 
     .section-divider { margin: 18px 0 8px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); font-size: 14px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
-    .form-group { margin-top: 12px; }
-    label { font-weight: 600; display: block; margin-bottom: 6px; font-size: 14px; }
-    input, select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-size: 14px; }
-    .btn-container { text-align: center; margin-top: 25px; }
+    .form-group { margin-top: 10px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .form-grid-2 .form-group { margin-top: 0; }
+    label { font-weight: 600; display: block; margin-bottom: 5px; font-size: 13px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-size: 14px; background: #fff; }
+    .btn-container { text-align: center; margin-top: 22px; }
     button { padding: 12px 28px; background-color: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; width: 100%; margin-bottom: 10px; }
     button.secondary { background-color: #e5e7eb; color: #1f2937; }
     button.secondary:hover { background-color: #d1d5db; }
     button:hover { background-color: var(--primary-hover); }
     button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+
+    .comp-fin-row { background: #f9fafb; border: 1px solid var(--border-color); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+    .comp-fin-row summary { list-style: none; cursor: pointer; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-main); user-select: none; }
+    .comp-fin-row summary::-webkit-details-marker { display: none; }
+    .comp-fin-badge { font-size: 11px; font-weight: 600; color: var(--text-muted); background: #e5e7eb; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .comp-fin-badge.custom { color: #1d4ed8; background: #dbeafe; }
+    .comp-fin-body { padding: 0 12px 12px 12px; border-top: 1px solid var(--border-color); }
+    .comp-fin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .comp-fin-grid label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .comp-fin-grid input, .comp-fin-grid select { padding: 8px; font-size: 13px; }
 
     .logs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; padding-bottom: 100px; margin-top: 15px; }
 
@@ -135,29 +147,53 @@
       <span class="close-modal" onclick='closeModal("financeSettingsModal")'>&times;</span>
       <h2 style="margin-top:0;">Finance API Settings</h2>
       <form id="financeSettingsForm">
+        <input type="hidden" id="componentsJsonInput" name="components_json" />
+
         <div class="section-divider">Fuel Logs</div>
-        <div class="form-group">
-          <label>Project Name (Optional)</label>
-          <input id="fuelProjectName" name="fuel_project_name" type="text" placeholder="Blank for ordinary expense" />
-        </div>
-        <div class="form-group">
-          <label>Regularity</label>
-          <select id="fuelRegularity" name="fuel_regularity">
-            <option value="">Use App Default</option>
-            <option value="Fixed">Fixed</option>
-            <option value="Regular">Regular</option>
-            <option value="Occasional">Occasional</option>
-            <option value="One-time">One-time</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Necessity</label>
-          <select id="fuelNecessity" name="fuel_necessity">
-            <option value="">Use App Default</option>
-            <option value="Need">Need</option>
-            <option value="Want">Want</option>
-            <option value="Savings">Savings</option>
-          </select>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Main Group</label>
+            <input id="fuelMainGroup" name="fuel_main_group" type="text" placeholder="Personal" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 1</label>
+            <input id="fuelSubGroup1" name="fuel_sub_group_1" type="text" placeholder="Transportation" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 2</label>
+            <input id="fuelSubGroup2" name="fuel_sub_group_2" type="text" placeholder="Gas" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 3</label>
+            <input id="fuelSubGroup3" name="fuel_sub_group_3" type="text" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 4</label>
+            <input id="fuelSubGroup4" name="fuel_sub_group_4" type="text" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 5</label>
+            <input id="fuelSubGroup5" name="fuel_sub_group_5" type="text" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>Regularity</label>
+            <select id="fuelRegularity" name="fuel_regularity">
+              <option value="">Use App Default</option>
+              <option value="Fixed">Fixed</option>
+              <option value="Regular">Regular</option>
+              <option value="Occasional">Occasional</option>
+              <option value="One-time">One-time</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Necessity</label>
+            <select id="fuelNecessity" name="fuel_necessity">
+              <option value="">Use App Default</option>
+              <option value="Need">Need</option>
+              <option value="Want">Want</option>
+              <option value="Savings">Savings</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label>Exclude from Net Balance</label>
@@ -168,29 +204,51 @@
           </select>
         </div>
 
-        <div class="section-divider">Maintenance Logs</div>
-        <div class="form-group">
-          <label>Project Name (Optional)</label>
-          <input id="maintProjectName" name="maint_project_name" type="text" placeholder="Blank for ordinary expense" />
-        </div>
-        <div class="form-group">
-          <label>Regularity</label>
-          <select id="maintRegularity" name="maint_regularity">
-            <option value="">Use App Default</option>
-            <option value="Fixed">Fixed</option>
-            <option value="Regular">Regular</option>
-            <option value="Occasional">Occasional</option>
-            <option value="One-time">One-time</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Necessity</label>
-          <select id="maintNecessity" name="maint_necessity">
-            <option value="">Use App Default</option>
-            <option value="Need">Need</option>
-            <option value="Want">Want</option>
-            <option value="Savings">Savings</option>
-          </select>
+        <div class="section-divider">Maintenance Logs (Default)</div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Main Group</label>
+            <input id="maintMainGroup" name="maint_main_group" type="text" placeholder="Personal" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 1</label>
+            <input id="maintSubGroup1" name="maint_sub_group_1" type="text" placeholder="Transportation" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 2</label>
+            <input id="maintSubGroup2" name="maint_sub_group_2" type="text" placeholder="Click 150i - PFY" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 3</label>
+            <input id="maintSubGroup3" name="maint_sub_group_3" type="text" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 4</label>
+            <input id="maintSubGroup4" name="maint_sub_group_4" type="text" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>Sub-group 5</label>
+            <input id="maintSubGroup5" name="maint_sub_group_5" type="text" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>Default Regularity</label>
+            <select id="maintRegularity" name="maint_regularity">
+              <option value="">Use App Default</option>
+              <option value="Fixed">Fixed</option>
+              <option value="Regular">Regular</option>
+              <option value="Occasional">Occasional</option>
+              <option value="One-time">One-time</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Default Necessity</label>
+            <select id="maintNecessity" name="maint_necessity">
+              <option value="">Use App Default</option>
+              <option value="Need">Need</option>
+              <option value="Want">Want</option>
+              <option value="Savings">Savings</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label>Exclude from Net Balance</label>
@@ -200,6 +258,10 @@
             <option value="true">Yes (Exclude)</option>
           </select>
         </div>
+
+        <div class="section-divider">Per-Component Settings</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">Tap a component to override Main Group, Sub-groups 1–5, Regularity, or Necessity. Blank fields inherit Maintenance Defaults.</div>
+        <div id="componentFinanceList"></div>
 
         <div class="form-group pin-group"><label>PIN Code</label><input name="pin" type="password" pattern="[0-9]*" inputmode="numeric"/></div>
         <div class="btn-container"><button type="submit" id="submitFinanceSettingsBtn">Save Settings</button></div>
@@ -322,12 +384,56 @@
 
     const WEB_APP_URL = "/api";
 
+    const SUB_GROUP_KEYS = ["sub_group_1", "sub_group_2", "sub_group_3", "sub_group_4", "sub_group_5"];
+
+    const REGULARITY_OPTIONS = [
+      { value: "", label: "Maintenance Default" },
+      { value: "Fixed", label: "Fixed" },
+      { value: "Regular", label: "Regular" },
+      { value: "Occasional", label: "Occasional" },
+      { value: "One-time", label: "One-time" }
+    ];
+
+    const NECESSITY_OPTIONS = [
+      { value: "", label: "Maintenance Default" },
+      { value: "Need", label: "Need" },
+      { value: "Want", label: "Want" },
+      { value: "Savings", label: "Savings" }
+    ];
+
+    const DEFAULT_FINANCE_CONFIG = {
+      fuel: {
+        main_group: "Personal",
+        sub_group_1: "Transportation",
+        sub_group_2: "Gas",
+        sub_group_3: "",
+        sub_group_4: "",
+        sub_group_5: "",
+        regularity: "",
+        necessity: "",
+        exclude: ""
+      },
+      maintenance: {
+        main_group: "Personal",
+        sub_group_1: "Transportation",
+        sub_group_2: "Click 150i - PFY",
+        sub_group_3: "",
+        sub_group_4: "",
+        sub_group_5: "",
+        regularity: "",
+        necessity: "",
+        exclude: ""
+      },
+      components: {}
+    };
+
     let globalMaxOdo = 0;
     let globalMaintenanceData = [];
     let dynamicConfig = {};
     let financeConfig = {
-      fuel: { project_name: "", regularity: "", necessity: "", exclude: "" },
-      maintenance: { project_name: "", regularity: "", necessity: "", exclude: "" }
+      fuel: { ...DEFAULT_FINANCE_CONFIG.fuel },
+      maintenance: { ...DEFAULT_FINANCE_CONFIG.maintenance },
+      components: {}
     };
     let appPin = "1234";
     const PIN_KEY = "motoAppSavedPin";
@@ -358,20 +464,175 @@
       });
     }
 
+    function buildSelectElement(options, selectedValue, fieldName) {
+      const select = document.createElement("select");
+      select.dataset.field = fieldName;
+      options.forEach(opt => {
+        const optionEl = document.createElement("option");
+        optionEl.value = opt.value;
+        optionEl.textContent = opt.label;
+        if (opt.value === selectedValue) optionEl.selected = true;
+        select.appendChild(optionEl);
+      });
+      return select;
+    }
+
+    function buildTextField(labelText, fieldName, value, placeholder) {
+      const wrap = document.createElement("div");
+      const lbl = document.createElement("label");
+      lbl.textContent = labelText;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.dataset.field = fieldName;
+      input.value = value || "";
+      input.placeholder = placeholder || "Default";
+      wrap.appendChild(lbl);
+      wrap.appendChild(input);
+      return wrap;
+    }
+
+    function updateCompRowBadge(row) {
+      const badge = row.querySelector(".comp-fin-badge");
+      if (!badge) return;
+      const fields = row.querySelectorAll("[data-field]");
+      let count = 0;
+      fields.forEach(el => {
+        if (String(el.value || "").trim() !== "") count++;
+      });
+      if (count > 0) {
+        badge.textContent = `${count} Custom`;
+        badge.classList.add("custom");
+      } else {
+        badge.textContent = "Default";
+        badge.classList.remove("custom");
+      }
+    }
+
+    function renderComponentFinanceInputs() {
+      const listEl = document.getElementById("componentFinanceList");
+      listEl.innerHTML = "";
+      const compNames = [...new Set([
+        ...Object.keys(dynamicConfig),
+        ...Object.keys(financeConfig.components || {})
+      ])];
+
+      if (compNames.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.fontSize = "13px";
+        empty.style.color = "var(--text-muted)";
+        empty.style.marginTop = "8px";
+        empty.textContent = "No maintenance components added yet.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      const maintDef = {
+        main_group: financeConfig.maintenance.main_group || DEFAULT_FINANCE_CONFIG.maintenance.main_group,
+        sub_group_1: financeConfig.maintenance.sub_group_1 || DEFAULT_FINANCE_CONFIG.maintenance.sub_group_1,
+        sub_group_2: financeConfig.maintenance.sub_group_2 || DEFAULT_FINANCE_CONFIG.maintenance.sub_group_2,
+        sub_group_3: financeConfig.maintenance.sub_group_3 || "",
+        sub_group_4: financeConfig.maintenance.sub_group_4 || "",
+        sub_group_5: financeConfig.maintenance.sub_group_5 || ""
+      };
+
+      compNames.forEach(comp => {
+        const saved = (financeConfig.components && financeConfig.components[comp]) || {};
+        const details = document.createElement("details");
+        details.className = "comp-fin-row";
+        details.dataset.component = comp;
+
+        const summary = document.createElement("summary");
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = comp;
+        const badgeSpan = document.createElement("span");
+        badgeSpan.className = "comp-fin-badge";
+        summary.appendChild(titleSpan);
+        summary.appendChild(badgeSpan);
+
+        const body = document.createElement("div");
+        body.className = "comp-fin-body";
+
+        const grid = document.createElement("div");
+        grid.className = "comp-fin-grid";
+
+        grid.appendChild(buildTextField("Main Group", "main_group", saved.main_group, maintDef.main_group || "Default"));
+        SUB_GROUP_KEYS.forEach((key, idx) => {
+          grid.appendChild(buildTextField(`Sub-group ${idx + 1}`, key, saved[key], maintDef[key] || "Optional"));
+        });
+
+        const regWrap = document.createElement("div");
+        const regLbl = document.createElement("label");
+        regLbl.textContent = "Regularity";
+        regWrap.appendChild(regLbl);
+        regWrap.appendChild(buildSelectElement(REGULARITY_OPTIONS, saved.regularity || "", "regularity"));
+
+        const necWrap = document.createElement("div");
+        const necLbl = document.createElement("label");
+        necLbl.textContent = "Necessity";
+        necWrap.appendChild(necLbl);
+        necWrap.appendChild(buildSelectElement(NECESSITY_OPTIONS, saved.necessity || "", "necessity"));
+
+        grid.appendChild(regWrap);
+        grid.appendChild(necWrap);
+
+        body.appendChild(grid);
+        details.appendChild(summary);
+        details.appendChild(body);
+
+        details.addEventListener("input", () => updateCompRowBadge(details));
+        details.addEventListener("change", () => updateCompRowBadge(details));
+        updateCompRowBadge(details);
+
+        listEl.appendChild(details);
+      });
+    }
+
+    function collectComponentFinanceOverrides() {
+      const overrides = {};
+      document.querySelectorAll("#componentFinanceList .comp-fin-row").forEach(row => {
+        const comp = row.dataset.component;
+        if (!comp) return;
+        const entry = {};
+        let hasValue = false;
+        row.querySelectorAll("[data-field]").forEach(el => {
+          const val = String(el.value || "").trim();
+          entry[el.dataset.field] = val;
+          if (val !== "") hasValue = true;
+        });
+        if (hasValue) {
+          overrides[comp] = entry;
+        }
+      });
+      return overrides;
+    }
+
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
     window.onclick = function(e) { if (e.target.className === "modal-overlay") e.target.style.display = "none"; };
 
     function openMenuModal() { document.getElementById("menuModal").style.display = "flex"; }
     function openFinanceSettingsModal() {
       closeModal("menuModal");
-      document.getElementById("fuelProjectName").value = financeConfig.fuel.project_name || "";
+      document.getElementById("fuelMainGroup").value = financeConfig.fuel.main_group || DEFAULT_FINANCE_CONFIG.fuel.main_group;
+      document.getElementById("fuelSubGroup1").value = financeConfig.fuel.sub_group_1 || DEFAULT_FINANCE_CONFIG.fuel.sub_group_1;
+      document.getElementById("fuelSubGroup2").value = financeConfig.fuel.sub_group_2 || DEFAULT_FINANCE_CONFIG.fuel.sub_group_2;
+      document.getElementById("fuelSubGroup3").value = financeConfig.fuel.sub_group_3 || "";
+      document.getElementById("fuelSubGroup4").value = financeConfig.fuel.sub_group_4 || "";
+      document.getElementById("fuelSubGroup5").value = financeConfig.fuel.sub_group_5 || "";
       document.getElementById("fuelRegularity").value = financeConfig.fuel.regularity || "";
       document.getElementById("fuelNecessity").value = financeConfig.fuel.necessity || "";
       document.getElementById("fuelExclude").value = financeConfig.fuel.exclude || "";
-      document.getElementById("maintProjectName").value = financeConfig.maintenance.project_name || "";
+
+      document.getElementById("maintMainGroup").value = financeConfig.maintenance.main_group || DEFAULT_FINANCE_CONFIG.maintenance.main_group;
+      document.getElementById("maintSubGroup1").value = financeConfig.maintenance.sub_group_1 || DEFAULT_FINANCE_CONFIG.maintenance.sub_group_1;
+      document.getElementById("maintSubGroup2").value = financeConfig.maintenance.sub_group_2 || DEFAULT_FINANCE_CONFIG.maintenance.sub_group_2;
+      document.getElementById("maintSubGroup3").value = financeConfig.maintenance.sub_group_3 || "";
+      document.getElementById("maintSubGroup4").value = financeConfig.maintenance.sub_group_4 || "";
+      document.getElementById("maintSubGroup5").value = financeConfig.maintenance.sub_group_5 || "";
       document.getElementById("maintRegularity").value = financeConfig.maintenance.regularity || "";
       document.getElementById("maintNecessity").value = financeConfig.maintenance.necessity || "";
       document.getElementById("maintExclude").value = financeConfig.maintenance.exclude || "";
+
+      renderComponentFinanceInputs();
       document.getElementById("financeSettingsStatus").innerText = "";
       document.getElementById("financeSettingsModal").style.display = "flex";
       updatePinUI();
@@ -444,6 +705,10 @@
           return;
         }
         if (typeStr !== "change_pin") setValidPin(enteredPin);
+
+        if (typeStr === "finance_settings") {
+          document.getElementById("componentsJsonInput").value = JSON.stringify(collectComponentFinanceOverrides());
+        }
 
         btn.disabled = true;
         status.style.color = "var(--text-main)";
@@ -520,8 +785,9 @@
               try {
                 const parsed = JSON.parse(finObj.Value);
                 financeConfig = {
-                  fuel: parsed.fuel || { project_name: "", regularity: "", necessity: "", exclude: "" },
-                  maintenance: parsed.maintenance || { project_name: "", regularity: "", necessity: "", exclude: "" }
+                  fuel: { ...DEFAULT_FINANCE_CONFIG.fuel, ...(parsed.fuel || {}) },
+                  maintenance: { ...DEFAULT_FINANCE_CONFIG.maintenance, ...(parsed.maintenance || {}) },
+                  components: parsed.components || {}
                 };
               } catch (e) {}
             }

@@ -4,6 +4,7 @@ import { ensureSchema } from "./schema.js";
 const ALLOWED_REGULARITY = new Set(["", "Fixed", "Regular", "Occasional", "One-time"]);
 const ALLOWED_NECESSITY = new Set(["", "Need", "Want", "Savings"]);
 const ALLOWED_EXCLUDE = new Set(["", "true", "false"]);
+const SUB_GROUP_KEYS = ["sub_group_1", "sub_group_2", "sub_group_3", "sub_group_4", "sub_group_5"];
 
 function getManilaTimestamp() {
   return new Date()
@@ -18,17 +19,60 @@ function parseOptionalCost(raw) {
 }
 
 function sanitizeFinanceGroup(formData, prefix) {
-  const project_name = String(formData.get(`${prefix}_project_name`) || "").trim();
   const regularity = String(formData.get(`${prefix}_regularity`) || "").trim();
   const necessity = String(formData.get(`${prefix}_necessity`) || "").trim();
   const exclude = String(formData.get(`${prefix}_exclude`) || "").trim();
 
-  return {
-    project_name,
+  const group = {
+    main_group: String(formData.get(`${prefix}_main_group`) || "").trim(),
     regularity: ALLOWED_REGULARITY.has(regularity) ? regularity : "",
     necessity: ALLOWED_NECESSITY.has(necessity) ? necessity : "",
     exclude: ALLOWED_EXCLUDE.has(exclude) ? exclude : ""
   };
+
+  for (const key of SUB_GROUP_KEYS) {
+    group[key] = String(formData.get(`${prefix}_${key}`) || "").trim();
+  }
+
+  return group;
+}
+
+function sanitizeComponentOverrides(rawJson) {
+  const clean = {};
+  if (!rawJson) return clean;
+
+  try {
+    const parsed = JSON.parse(rawJson);
+    if (!parsed || typeof parsed !== "object") return clean;
+
+    for (const [comp, cfg] of Object.entries(parsed)) {
+      const name = String(comp || "").trim();
+      if (!name || !cfg || typeof cfg !== "object") continue;
+
+      const entry = {
+        main_group: String(cfg.main_group || "").trim(),
+        regularity: ALLOWED_REGULARITY.has(String(cfg.regularity || "").trim())
+          ? String(cfg.regularity || "").trim()
+          : "",
+        necessity: ALLOWED_NECESSITY.has(String(cfg.necessity || "").trim())
+          ? String(cfg.necessity || "").trim()
+          : ""
+      };
+
+      for (const key of SUB_GROUP_KEYS) {
+        entry[key] = String(cfg[key] || "").trim();
+      }
+
+      const hasAnyValue = Object.values(entry).some(v => v !== "");
+      if (hasAnyValue) {
+        clean[name] = entry;
+      }
+    }
+  } catch {
+    return clean;
+  }
+
+  return clean;
 }
 
 export async function handleRecordPost(type, formData, env) {
@@ -96,7 +140,8 @@ export async function handleRecordPost(type, formData, env) {
   if (type === "finance_settings") {
     const payload = JSON.stringify({
       fuel: sanitizeFinanceGroup(formData, "fuel"),
-      maintenance: sanitizeFinanceGroup(formData, "maint")
+      maintenance: sanitizeFinanceGroup(formData, "maint"),
+      components: sanitizeComponentOverrides(formData.get("components_json"))
     });
     const existing = await env.DB.prepare("SELECT id FROM Settings WHERE Setting = 'FINANCE_CONFIG'").first();
     if (existing) {
