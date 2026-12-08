@@ -1,5 +1,6 @@
 import { jsonResponse } from "./cors.js";
 import { ensureSchema } from "./schema.js";
+import { saveIndicator } from "./indicators.js";
 
 const ALLOWED_REGULARITY = new Set(["", "Fixed", "Regular", "Occasional", "One-time"]);
 const ALLOWED_NECESSITY = new Set(["", "Need", "Want", "Savings"]);
@@ -123,6 +124,7 @@ export async function handleRecordPost(type, formData, env) {
         .bind(comp, km, mo)
         .run();
     }
+    await saveIndicator(comp, formData, env);
     return jsonResponse({ result: "success" });
   }
 

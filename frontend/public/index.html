@@ -66,7 +66,10 @@
     .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #fff; background: radial-gradient(120% 120% at 50% 0%, #1c2433 0%, #0b101b 58%, #05070d 100%); border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.08); isolation: isolate; }
     .hero::after { content: ""; position: absolute; width: 240px; height: 240px; right: -70px; top: -90px; background: radial-gradient(circle, rgba(56,189,248,0.16), transparent 65%); z-index: -1; }
     .hero-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; opacity: 0.7; }
-    .odo-row { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px 0; }
+    .hero-top { display: flex; align-items: stretch; gap: 12px; }
+    .hero-left { flex: none; }
+    .hero-left .hero-label { margin-bottom: 8px; }
+    .hero-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; }
     .odo { --dh: 1.4em; display: inline-flex; gap: 2px; padding: 5px; border-radius: 12px; font-family: var(--mono); font-size: clamp(26px, 8.5vw, 40px); font-weight: 700; background: linear-gradient(180deg, #3b4252, #0c0f16 40%, #262c3a); box-shadow: 0 0 0 1px #6b7486, 0 0 0 3px #0a0c12, 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(0,0,0,0.9); }
     .drum { position: relative; width: 0.78em; height: var(--dh); overflow: hidden; border-radius: 5px; background: #07080b; color: #f4f4f5; }
     .drum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.05) 32%, rgba(255,255,255,0.07) 50%, rgba(0,0,0,0.05) 68%, rgba(0,0,0,0.92) 100%); pointer-events: none; }
@@ -75,12 +78,19 @@
     .drum.last { background: #f4f4f5; color: #0b0d12; }
     .drum.last::after { background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 68%, rgba(0,0,0,0.5) 100%); }
     .drum.last .strip span { text-shadow: none; }
-    .odo-unit { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.1); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.14); }
-    .hero-sub { font-size: 13px; opacity: 0.75; }
-    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
-    .stat { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 16px; padding: 10px 12px; min-width: 0; }
-    .stat .hero-label { font-size: 10px; }
-    .stat b { display: block; font-size: 17px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-sub { font-size: 12px; opacity: 0.75; margin-top: 8px; white-space: nowrap; }
+    .stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 7px 10px; min-width: 0; }
+    .stat .hero-label { font-size: 9px; display: block; }
+    .stat b { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .telltales { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); min-height: 62px; align-items: center; }
+    .tell { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; font-size: 9px; font-weight: 800; letter-spacing: 0.08em; }
+    .tell svg { width: 32px; height: 32px; padding: 5px; border-radius: 10px; background: rgba(0,0,0,0.45); border: 1px solid currentColor; box-shadow: 0 0 12px -2px currentColor; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tell.red { color: #ff4d4d; }
+    .tell.orange { color: #fb923c; }
+    .tell.red svg { animation: tell-blink 1.4s ease-in-out infinite; }
+    @keyframes tell-blink { 50% { opacity: 0.45; } }
+    .telltales-ok { font-size: 12px; opacity: 0.55; }
+    @media (max-width: 360px) { .odo { font-size: 24px; } }
 
     /* Section header + chips */
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 10px 0; flex-wrap: wrap; }
@@ -225,14 +235,18 @@
     <div id="offlineBanner" class="offline-banner" hidden>Offline — showing your last saved data. Saving is unavailable until you reconnect.</div>
 
     <section class="hero">
-      <div class="hero-label">Odometer</div>
-      <div class="odo-row"><div class="odo" id="odoDrums" role="img" aria-label="Odometer"></div><span class="odo-unit">KM</span></div>
-      <div class="hero-sub">Last full tank: <span id="lastFullDate">--</span></div>
-      <div class="hero-stats">
-        <div class="stat"><span class="hero-label">Avg km/L</span><b id="avgCons">--</b></div>
-        <div class="stat"><span class="hero-label">Est. range</span><b id="estRange">--</b></div>
-        <div class="stat"><span class="hero-label">Status</span><b id="heroStatus">--</b></div>
+      <div class="hero-top">
+        <div class="hero-left">
+          <div class="hero-label">Odometer · KM</div>
+          <div class="odo" id="odoDrums" role="img" aria-label="Odometer"></div>
+          <div class="hero-sub">Last full tank · <span id="lastFullDate">--</span></div>
+        </div>
+        <div class="hero-right">
+          <div class="stat"><span class="hero-label">Avg km/L</span><b id="avgCons">--</b></div>
+          <div class="stat"><span class="hero-label">Est. range</span><b id="estRange">--</b></div>
+        </div>
       </div>
+      <div class="telltales" id="telltales" aria-label="Warning indicators"></div>
     </section>
 
     <div class="section-head">
@@ -431,6 +445,25 @@
         <input type="hidden" id="editCompName" name="component" />
         <div class="form-group"><label>KM Interval</label><input id="editKm" name="km" required type="number" inputmode="numeric" min="1"/></div>
         <div class="form-group"><label>Months Interval (Optional)</label><input id="editMo" name="mo" type="number" inputmode="numeric" min="1"/></div>
+        <div class="section-divider">Odometer warning light</div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Show on odometer</label>
+            <select id="indEnabled" name="ind_enabled"><option value="1">Yes</option><option value="0">No</option></select>
+          </div>
+          <div class="form-group">
+            <label>Short label (max 5)</label>
+            <input id="indLabel" name="ind_label" type="text" maxlength="5" placeholder="OIL" autocomplete="off"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Symbol</label>
+          <select id="indIcon" name="ind_icon">
+            <option value="wrench">Wrench</option><option value="oil">Oil</option><option value="engine">Engine</option><option value="battery">Battery</option>
+            <option value="tire">Tire</option><option value="brake">Brake</option><option value="gear">Gear / Belt</option><option value="plug">Spark plug</option>
+          </select>
+          <div class="hint">Red when overdue, orange when near due.</div>
+        </div>
         <div class="form-group pin-group"><label>PIN Code</label><input name="pin" type="password" pattern="[0-9]*" inputmode="numeric" autocomplete="off"/></div>
         <div class="btn-container"><button type="submit" id="submitEditCompBtn">Update</button></div>
       </form>
@@ -596,6 +629,7 @@
     let globalMaxOdo = 0;
     let globalMaintenanceData = [];
     let dynamicConfig = {};
+    let indicatorConfig = {};
     let financeConfig = {
       fuel: { ...DEFAULT_FINANCE_CONFIG.fuel },
       maintenance: { ...DEFAULT_FINANCE_CONFIG.maintenance },
@@ -916,6 +950,10 @@
       document.getElementById("editCompName").value = comp;
       document.getElementById("editKm").value = dynamicConfig[comp].km;
       document.getElementById("editMo").value = dynamicConfig[comp].mo || "";
+      const ind = indicatorFor(comp);
+      document.getElementById("indEnabled").value = ind.enabled ? "1" : "0";
+      document.getElementById("indLabel").value = (indicatorConfig[comp] && indicatorConfig[comp].label) || "";
+      document.getElementById("indIcon").value = ind.icon;
       document.getElementById("editCompStatus").innerText = "";
       updatePinUI();
     }
@@ -1012,14 +1050,43 @@
       renderCards();
     }
 
+    const IND_ICONS = {
+      wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
+      oil: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+      engine: '<path d="M4 10h3l2-2h6l2 2h3v6h-3l-2 2H8l-2-2H4z"/><path d="M9 8V5h6v3"/>',
+      battery: '<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M7 5v3M17 5v3M8 13.5h4M10 11.5v4"/>',
+      tire: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/>',
+      brake: '<circle cx="12" cy="12" r="3"/><path d="M5.5 7a8 8 0 0 0 0 10M18.5 7a8 8 0 0 1 0 10"/>',
+      gear: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+      plug: '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0z M12 17v5"/>'
+    };
+
+    function indicatorFor(comp) {
+      const saved = indicatorConfig[comp] || {};
+      return {
+        enabled: saved.enabled !== false,
+        icon: IND_ICONS[saved.icon] ? saved.icon : "wrench",
+        label: (saved.label || comp.replace(/[^A-Za-z0-9]/g, "").slice(0, 4)).toUpperCase().slice(0, 5)
+      };
+    }
+
     function updateHeroStatus(items) {
-      const c = { urgent: 0, neardue: 0, warning: 0 };
-      items.forEach(i => { const g = groupOf(i.cls); if (c[g] !== undefined) c[g]++; });
-      const hs = document.getElementById("heroStatus");
-      if (items.length === 0) hs.innerText = "--";
-      else if (c.urgent > 0) hs.innerText = c.urgent + " urgent";
-      else if (c.neardue + c.warning > 0) hs.innerText = (c.neardue + c.warning) + " soon";
-      else hs.innerText = "All good";
+      const el = document.getElementById("telltales");
+      const lit = [];
+      items.forEach(i => {
+        const ind = indicatorFor(i.name);
+        if (!ind.enabled) return;
+        if (i.cls === "overdue" || i.cls === "replacement") lit.push({ ...ind, color: "red", name: i.name });
+        else if (i.cls === "neardue") lit.push({ ...ind, color: "orange", name: i.name });
+      });
+      lit.sort((a, b) => (a.color === b.color ? 0 : a.color === "red" ? -1 : 1));
+      if (lit.length === 0) {
+        el.innerHTML = items.length ? '<span class="telltales-ok">No warnings</span>' : "";
+        return;
+      }
+      el.innerHTML = lit.map(t =>
+        `<div class="tell ${t.color}" title="${esc(t.name)} — ${t.color === "red" ? "overdue" : "near due"}"><svg viewBox="0 0 24 24" aria-hidden="true">${IND_ICONS[t.icon]}</svg><span>${esc(t.label)}</span></div>`
+      ).join("");
     }
 
     const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1159,6 +1226,12 @@
             const pinObj = data.settings.find(s => s.Setting === "PIN");
             if (pinObj) appPin = pinObj.Value.toString();
 
+            const indObj = data.settings.find(s => s.Setting === "INDICATOR_CONFIG");
+            indicatorConfig = {};
+            if (indObj && indObj.Value) {
+              try { indicatorConfig = JSON.parse(indObj.Value) || {}; } catch (e) {}
+            }
+
             const finObj = data.settings.find(s => s.Setting === "FINANCE_CONFIG");
             if (finObj && finObj.Value) {
               try {
@@ -1201,9 +1274,9 @@
               .filter(i => i !== -1);
 
             if (fullTanks.length > 0) {
-              document.getElementById("lastFullDate").innerText = new Date(fData[fullTanks[0]].Date).toLocaleDateString("en-US", {
-                month: "short", day: "numeric", year: "numeric"
-              });
+              const lf = new Date(fData[fullTanks[0]].Date);
+              document.getElementById("lastFullDate").innerText = lf.toLocaleDateString("en-US",
+                lf.getFullYear() === new Date().getFullYear() ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
             } else {
               document.getElementById("lastFullDate").innerText = "None yet";
             }
