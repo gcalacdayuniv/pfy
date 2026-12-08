@@ -63,9 +63,8 @@
     .offline-banner[hidden] { display: none; }
 
     /* Hero */
-    .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #1d4ed8 0%, #312e81 55%, #0f172a 100%); box-shadow: var(--shadow-lg); cursor: pointer; transition: transform 0.15s; isolation: isolate; }
+    .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #1d4ed8 0%, #312e81 55%, #0f172a 100%); box-shadow: var(--shadow-lg); isolation: isolate; }
     .hero::after { content: ""; position: absolute; width: 240px; height: 240px; right: -70px; top: -90px; background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 65%); z-index: -1; }
-    .hero:active { transform: scale(0.992); }
     .hero-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; opacity: 0.7; }
     .hero-odo { font-family: var(--mono); font-size: clamp(40px, 11vw, 60px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 4px 0 2px 0; font-variant-numeric: tabular-nums; }
     .hero-odo small { font-size: 0.32em; font-weight: 600; opacity: 0.65; margin-left: 6px; letter-spacing: 0.04em; }
@@ -74,10 +73,6 @@
     .stat { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 16px; padding: 10px 12px; min-width: 0; }
     .stat .hero-label { font-size: 10px; }
     .stat b { display: block; font-size: 17px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hero-cta { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .hero-cta > span:first-child { font-size: 12px; opacity: 0.7; }
-    .hero-btn { width: auto; margin: 0; padding: 10px 16px; min-height: 40px; background: #fff; color: #1e3a8a; font-size: 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
-    .hero-btn:hover { background: #eef2ff; }
 
     /* Section header + chips */
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 10px 0; flex-wrap: wrap; }
@@ -177,10 +172,6 @@
     button.secondary:hover { background: var(--track); filter: none; }
     button:disabled { background: #94a3b8; cursor: not-allowed; filter: none; }
 
-    .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface); padding: 4px; border-radius: 16px; margin-top: 12px; }
-    .segmented button { margin: 0; padding: 10px; min-height: 42px; font-size: 14px; background: transparent; color: var(--muted); border-radius: 12px; }
-    .segmented button:hover { filter: none; color: var(--text); }
-    .segmented button.active { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
 
     .comp-fin-row { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-top: 10px; overflow: hidden; }
     .comp-fin-row summary { list-style: none; cursor: pointer; padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text); user-select: none; }
@@ -211,7 +202,7 @@
 
     <div id="offlineBanner" class="offline-banner" hidden>Offline — showing your last saved data. Saving is unavailable until you reconnect.</div>
 
-    <section class="hero" onclick="openFuelModal()" role="button" tabindex="0" aria-label="Log fuel" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFuelModal();}">
+    <section class="hero">
       <div class="hero-label">Odometer</div>
       <div class="hero-odo"><span id="globalOdo">--</span><small>KM</small></div>
       <div class="hero-sub">Last full tank: <span id="lastFullDate">--</span></div>
@@ -220,7 +211,6 @@
         <div class="stat"><span class="hero-label">Est. range</span><b id="estRange">--</b></div>
         <div class="stat"><span class="hero-label">Status</span><b id="heroStatus">--</b></div>
       </div>
-      <div class="hero-cta"><span>Tap anywhere to log fuel</span><span class="hero-btn" aria-hidden="true">+ Fuel up</span></div>
     </section>
 
     <div class="section-head">
@@ -442,15 +432,11 @@
     <div class="modal-content">
       <button type="button" class="close-modal" onclick='closeModal("fuelModal")' aria-label="Close">&times;</button>
       <h2>Fuel Up</h2>
-      <div class="segmented" role="group" aria-label="Fuel type">
-        <button type="button" id="fuelModeFull" class="active" onclick="setFuelMode('full')">Full Tank</button>
-        <button type="button" id="fuelModeBooster" onclick="setFuelMode('booster')">Booster</button>
-      </div>
       <form id="fuelForm">
         <div class="form-group"><label>Liters Added</label><input name="liters" step="0.01" min="0.01" required type="number" inputmode="decimal"/></div>
         <div class="form-group">
-          <label>Odometer (KM)</label>
-          <input id="fuelOdo" name="odometer" type="number" inputmode="numeric" required/>
+          <label>Odometer (KM) — leave blank for a booster</label>
+          <input id="fuelOdo" name="odometer" type="number" inputmode="numeric"/>
           <div class="hint" id="fuelOdoHint"></div>
         </div>
         <div class="form-group"><label>Cost (Optional)</label><input name="cost" step="0.01" min="0" type="number" inputmode="decimal" placeholder="Blank if not tracked in Finances"/></div>
@@ -845,29 +831,16 @@
       focusFirst("changePinModal");
     }
 
-    function setFuelMode(mode) {
+    function prepFuelForm() {
       const odo = document.getElementById("fuelOdo");
-      const isBooster = mode === "booster";
-      document.getElementById("fuelModeFull").classList.toggle("active", !isBooster);
-      document.getElementById("fuelModeBooster").classList.toggle("active", isBooster);
-      if (isBooster) {
-        odo.value = "";
-        odo.disabled = true;
-        odo.removeAttribute("required");
-        odo.placeholder = "Not needed for booster";
-        document.getElementById("fuelOdoHint").innerText = "Booster fills are added to your range estimate.";
-      } else {
-        odo.disabled = false;
-        odo.setAttribute("required", "required");
-        odo.placeholder = globalMaxOdo > 0 ? `Last: ${globalMaxOdo.toLocaleString()}` : "Current odometer";
-        document.getElementById("fuelOdoHint").innerText = globalMaxOdo > 0 ? `Last recorded: ${globalMaxOdo.toLocaleString()} km` : "";
-      }
+      odo.placeholder = globalMaxOdo > 0 ? `Last: ${globalMaxOdo.toLocaleString()}` : "Current odometer";
+      document.getElementById("fuelOdoHint").innerText = "With odometer = full tank (updates avg and range). Blank = booster (adds to range).";
     }
 
     function openFuelModal() {
       document.getElementById("fuelModal").style.display = "flex";
       document.getElementById("fuelStatus").innerText = "";
-      setFuelMode("full");
+      prepFuelForm();
       updatePinUI();
       focusFirst("fuelModal");
     }
