@@ -63,11 +63,19 @@
     .offline-banner[hidden] { display: none; }
 
     /* Hero */
-    .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #1d4ed8 0%, #312e81 55%, #0f172a 100%); box-shadow: var(--shadow-lg); isolation: isolate; }
-    .hero::after { content: ""; position: absolute; width: 240px; height: 240px; right: -70px; top: -90px; background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 65%); z-index: -1; }
+    .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #fff; background: radial-gradient(120% 120% at 50% 0%, #1c2433 0%, #0b101b 58%, #05070d 100%); border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.08); isolation: isolate; }
+    .hero::after { content: ""; position: absolute; width: 240px; height: 240px; right: -70px; top: -90px; background: radial-gradient(circle, rgba(56,189,248,0.16), transparent 65%); z-index: -1; }
     .hero-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; opacity: 0.7; }
-    .hero-odo { font-family: var(--mono); font-size: clamp(40px, 11vw, 60px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 4px 0 2px 0; font-variant-numeric: tabular-nums; }
-    .hero-odo small { font-size: 0.32em; font-weight: 600; opacity: 0.65; margin-left: 6px; letter-spacing: 0.04em; }
+    .odo-row { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px 0; }
+    .odo { --dh: 1.4em; display: inline-flex; gap: 2px; padding: 5px; border-radius: 12px; font-family: var(--mono); font-size: clamp(26px, 8.5vw, 40px); font-weight: 700; background: linear-gradient(180deg, #3b4252, #0c0f16 40%, #262c3a); box-shadow: 0 0 0 1px #6b7486, 0 0 0 3px #0a0c12, 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(0,0,0,0.9); }
+    .drum { position: relative; width: 0.78em; height: var(--dh); overflow: hidden; border-radius: 5px; background: #07080b; color: #f4f4f5; }
+    .drum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.05) 32%, rgba(255,255,255,0.07) 50%, rgba(0,0,0,0.05) 68%, rgba(0,0,0,0.92) 100%); pointer-events: none; }
+    .strip { display: block; transform: translateY(calc(var(--d, 0) * var(--dh) * -1)); transition: transform 1.2s cubic-bezier(.15,.8,.2,1); will-change: transform; }
+    .strip span { display: block; height: var(--dh); line-height: var(--dh); text-align: center; text-shadow: 0 0 6px rgba(255,255,255,0.25); }
+    .drum.last { background: #f4f4f5; color: #0b0d12; }
+    .drum.last::after { background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 68%, rgba(0,0,0,0.5) 100%); }
+    .drum.last .strip span { text-shadow: none; }
+    .odo-unit { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.1); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.14); }
     .hero-sub { font-size: 13px; opacity: 0.75; }
     .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
     .stat { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 16px; padding: 10px 12px; min-width: 0; }
@@ -77,15 +85,29 @@
     /* Section header + chips */
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 10px 0; flex-wrap: wrap; }
     .section-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
-    .chips { display: flex; gap: 6px; }
+    .toolbar { margin-bottom: 10px; }
+    .search { position: relative; }
+    .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+    .search input { padding-left: 40px; border-radius: 999px; min-height: 46px; box-shadow: var(--shadow); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 10px 2px; margin: 0 -2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; }
+    .chip .n { opacity: 0.65; margin-left: 4px; font-variant-numeric: tabular-nums; }
+    .linkbtn { width: auto; margin: 0; min-height: 34px; padding: 6px 10px; font-size: 13px; font-weight: 700; background: transparent; color: var(--primary); border-radius: 10px; }
+    .linkbtn:hover { background: var(--primary-soft); filter: none; }
+    .group { margin-bottom: 10px; }
+    .group > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 4px; font-weight: 800; font-size: 14px; user-select: none; }
+    .group > summary::-webkit-details-marker { display: none; }
+    .group .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .group .count { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); color: var(--muted); }
+    .group .chev { margin-left: auto; width: 18px; height: 18px; color: var(--muted); transition: transform 0.2s; }
+    .group[open] > summary .chev { transform: rotate(90deg); }
+    .group-body { margin-top: 2px; }
     .chip { width: auto; margin: 0; min-height: 34px; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 999px; background: var(--card); color: var(--muted); box-shadow: var(--shadow); border: 1px solid transparent; }
     .chip:hover { background: var(--card); color: var(--text); }
     .chip.active { background: var(--primary); color: #fff; }
     .chip.active:hover { background: var(--primary); color: #fff; }
 
-    .summary-row { display: flex; gap: 8px; flex-wrap: wrap; min-height: 0; margin-bottom: 4px; }
-    .summary-chip { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--card); color: var(--text); box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 6px; }
-    .summary-chip .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
     /* Cards */
     .logs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
@@ -204,7 +226,7 @@
 
     <section class="hero">
       <div class="hero-label">Odometer</div>
-      <div class="hero-odo"><span id="globalOdo">--</span><small>KM</small></div>
+      <div class="odo-row"><div class="odo" id="odoDrums" role="img" aria-label="Odometer"></div><span class="odo-unit">KM</span></div>
       <div class="hero-sub">Last full tank: <span id="lastFullDate">--</span></div>
       <div class="hero-stats">
         <div class="stat"><span class="hero-label">Avg km/L</span><b id="avgCons">--</b></div>
@@ -215,12 +237,15 @@
 
     <div class="section-head">
       <h2>Maintenance</h2>
-      <div class="chips" role="group" aria-label="Filter components">
-        <button type="button" class="chip active" id="chipAll" onclick="setFilter('all')">All</button>
-        <button type="button" class="chip" id="chipAttn" onclick="setFilter('attention')">Needs attention</button>
+      <button type="button" class="linkbtn" id="toggleAllBtn" onclick="toggleAllGroups()">Collapse all</button>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Search components" autocomplete="off" aria-label="Search components" oninput="setSearch(this.value)"/>
       </div>
     </div>
-    <div class="summary-row" id="summaryRow"></div>
+    <div class="chips" id="statusChips" role="group" aria-label="Filter by status"></div>
     <div id="logsContainer" class="logs-grid"></div>
   </main>
 
@@ -582,9 +607,27 @@
     let currentFilter = "all";
     const PIN_KEY = "motoAppSavedPin";
     const FILTER_KEY = "motoAppFilter";
-    const ATTENTION = ["overdue", "neardue", "warning", "replacement"];
+    const GROUPS = [
+      { key: "urgent", label: "Overdue / Replace", color: "#b91c1c" },
+      { key: "neardue", label: "Near due", color: "#ef4444" },
+      { key: "warning", label: "Warning", color: "#f59e0b" },
+      { key: "good", label: "Good", color: "#10b981" },
+      { key: "nodata", label: "No data", color: "#94a3b8" }
+    ];
+    const GROUP_KEY = "motoGroupOpen";
+    let groupState = { good: false, nodata: false };
+    let searchTerm = "";
+    try { groupState = { ...groupState, ...(JSON.parse(localStorage.getItem(GROUP_KEY)) || {}) }; } catch (e) {}
+    function groupOf(cls) {
+      if (cls === "overdue" || cls === "replacement") return "urgent";
+      return cls;
+    }
+    function saveGroups() { try { localStorage.setItem(GROUP_KEY, JSON.stringify(groupState)); } catch (e) {} }
 
-    try { currentFilter = localStorage.getItem(FILTER_KEY) === "attention" ? "attention" : "all"; } catch (e) {}
+    try {
+      const f = localStorage.getItem(FILTER_KEY);
+      if (GROUPS.some(g => g.key === f)) currentFilter = f;
+    } catch (e) {}
 
     function esc(s) {
       return String(s === null || s === undefined ? "" : s)
@@ -957,64 +1000,120 @@
       renderCards();
     }
 
-    function renderSummary(items) {
-      const row = document.getElementById("summaryRow");
-      row.innerHTML = "";
-      const counts = { overdue: 0, neardue: 0, warning: 0, replacement: 0 };
-      items.forEach(i => { if (counts[i.cls] !== undefined) counts[i.cls]++; });
+    function setSearch(v) {
+      searchTerm = String(v || "").trim().toLowerCase();
+      renderCards();
+    }
 
-      const defs = [
-        { key: "overdue", label: "Overdue", color: "#b91c1c" },
-        { key: "replacement", label: "For Replacement", color: "#ea580c" },
-        { key: "neardue", label: "Near Due", color: "#ef4444" },
-        { key: "warning", label: "Warning", color: "#f59e0b" }
-      ];
-      let any = false;
-      defs.forEach(d => {
-        if (counts[d.key] > 0) {
-          any = true;
-          const chip = document.createElement("span");
-          chip.className = "summary-chip";
-          chip.innerHTML = `<span class="dot" style="background:${d.color}"></span>${counts[d.key]} ${d.label}`;
-          row.appendChild(chip);
-        }
-      });
-      if (!any && items.length > 0) {
-        const chip = document.createElement("span");
-        chip.className = "summary-chip";
-        chip.innerHTML = `<span class="dot" style="background:#10b981"></span>All components good`;
-        row.appendChild(chip);
-      }
+    function toggleAllGroups() {
+      const anyOpen = GROUPS.some(g => groupState[g.key] !== false);
+      GROUPS.forEach(g => { groupState[g.key] = !anyOpen; });
+      saveGroups();
+      renderCards();
+    }
 
+    function updateHeroStatus(items) {
+      const c = { urgent: 0, neardue: 0, warning: 0 };
+      items.forEach(i => { const g = groupOf(i.cls); if (c[g] !== undefined) c[g]++; });
       const hs = document.getElementById("heroStatus");
       if (items.length === 0) hs.innerText = "--";
-      else if (counts.overdue + counts.replacement > 0) hs.innerText = (counts.overdue + counts.replacement) + " urgent";
-      else if (counts.neardue + counts.warning > 0) hs.innerText = (counts.neardue + counts.warning) + " soon";
+      else if (c.urgent > 0) hs.innerText = c.urgent + " urgent";
+      else if (c.neardue + c.warning > 0) hs.innerText = (c.neardue + c.warning) + " soon";
       else hs.innerText = "All good";
     }
 
+    const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+
     function renderCards() {
       const container = document.getElementById("logsContainer");
-      const attn = renderedCards.filter(c => ATTENTION.includes(c.cls));
-      document.getElementById("chipAll").classList.toggle("active", currentFilter === "all");
-      document.getElementById("chipAttn").classList.toggle("active", currentFilter === "attention");
-      document.getElementById("chipAll").innerText = `All (${renderedCards.length})`;
-      document.getElementById("chipAttn").innerText = `Needs attention (${attn.length})`;
+      const matches = renderedCards.filter(c => !searchTerm || c.name.toLowerCase().includes(searchTerm));
+      const byGroup = {};
+      GROUPS.forEach(g => { byGroup[g.key] = []; });
+      matches.forEach(c => byGroup[groupOf(c.cls)].push(c));
 
+      if (currentFilter !== "all" && byGroup[currentFilter].length === 0) currentFilter = "all";
+
+      const chips = document.getElementById("statusChips");
+      chips.innerHTML = "";
+      const addChip = (key, label, n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (currentFilter === key ? " active" : "");
+        b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
+        b.onclick = () => setFilter(key);
+        chips.appendChild(b);
+      };
+      addChip("all", "All", matches.length);
+      GROUPS.forEach(g => { if (byGroup[g.key].length > 0) addChip(g.key, g.label, byGroup[g.key].length); });
+
+      container.className = "groups";
       container.innerHTML = "";
+
       if (renderedCards.length === 0) {
         container.innerHTML = `<div class="state-box">No components yet.<br/>Open the menu to add your first one.</div>`;
         return;
       }
-      const list = currentFilter === "attention" ? attn : renderedCards;
-      if (list.length === 0) {
-        container.innerHTML = `<div class="state-box">Nothing needs attention right now ✓</div>`;
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="state-box">No components match “${esc(searchTerm)}”.</div>`;
         return;
       }
-      list.forEach((c, i) => {
-        c.card.style.animationDelay = Math.min(i * 40, 300) + "ms";
-        container.appendChild(c.card);
+
+      const forced = currentFilter !== "all" || searchTerm !== "";
+      let idx = 0;
+      GROUPS.forEach(g => {
+        const list = byGroup[g.key];
+        if (list.length === 0 || (currentFilter !== "all" && currentFilter !== g.key)) return;
+        const d = document.createElement("details");
+        d.className = "group";
+        d.open = forced ? true : groupState[g.key] !== false;
+        d.innerHTML = `<summary><span class="dot" style="background:${g.color}"></span><span>${esc(g.label)}</span><span class="count">${list.length}</span>${CHEV}</summary>`;
+        const body = document.createElement("div");
+        body.className = "logs-grid group-body";
+        list.forEach(c => {
+          c.card.style.animationDelay = Math.min(idx++ * 40, 300) + "ms";
+          body.appendChild(c.card);
+        });
+        d.appendChild(body);
+        if (!forced) {
+          d.addEventListener("toggle", () => {
+            groupState[g.key] = d.open;
+            saveGroups();
+            updateToggleAllLabel();
+          });
+        }
+        container.appendChild(d);
       });
+      updateToggleAllLabel();
+    }
+
+    function updateToggleAllLabel() {
+      const anyOpen = [...document.querySelectorAll("#logsContainer details.group")].some(d => d.open);
+      document.getElementById("toggleAllBtn").innerText = anyOpen ? "Collapse all" : "Expand all";
+    }
+
+    // ---- Odometer drums ----
+    function setOdometer(n) {
+      const el = document.getElementById("odoDrums");
+      const str = String(Math.max(0, Math.round(n || 0))).padStart(6, "0");
+      el.setAttribute("aria-label", `Odometer ${Number(n || 0).toLocaleString()} kilometers`);
+      const fresh = el.children.length !== str.length;
+      if (fresh) {
+        el.innerHTML = "";
+        for (let i = 0; i < str.length; i++) {
+          const drum = document.createElement("span");
+          drum.className = "drum" + (i === str.length - 1 ? " last" : "");
+          drum.setAttribute("aria-hidden", "true");
+          const strip = document.createElement("span");
+          strip.className = "strip";
+          strip.style.setProperty("--d", 0);
+          strip.style.transitionDelay = (i * 70) + "ms";
+          for (let k = 0; k < 10; k++) strip.insertAdjacentHTML("beforeend", `<span>${k}</span>`);
+          drum.appendChild(strip);
+          el.appendChild(drum);
+        }
+      }
+      const apply = () => [...el.children].forEach((drum, i) => drum.firstChild.style.setProperty("--d", str[i]));
+      if (fresh) requestAnimationFrame(() => requestAnimationFrame(apply)); else apply();
     }
 
     function buildRing(pct, color, label) {
@@ -1030,6 +1129,7 @@
 
     function loadDashboardData() {
       const container = document.getElementById("logsContainer");
+      container.className = "logs-grid";
       container.innerHTML = `
         <div class="skeleton-card"><div class="skeleton skel-ring"></div><div style="flex:1"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div></div>
         <div class="skeleton-card"><div class="skeleton skel-ring"></div><div style="flex:1"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div></div>
@@ -1089,7 +1189,7 @@
             ...fData.map(r => Number(r.Odometer || 0)),
             ...globalMaintenanceData.map(r => Number(r.Odometer || 0))
           );
-          document.getElementById("globalOdo").innerText = globalMaxOdo.toLocaleString();
+          setOdometer(globalMaxOdo);
 
           if (fData.length > 0) {
             const fullTanks = fData
@@ -1201,16 +1301,17 @@
             card.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openCompModal(comp); } };
             card.innerHTML = buildRing(ringPct, cardStatus.color, ringLabel) +
               `<div class="card-main"><div class="comp-title"><span class="comp-name">${esc(comp)}</span><span class="alert-badge ${cardStatus.class}">${cardStatus.badge}</span></div>${bodyHtml}<div class="action-text">${latest ? esc(latest.Action) + " @ " + Number(latest.Odometer).toLocaleString() + " km · " + esc(new Date(latest.Date).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : "No records yet"}</div></div>`;
-            cards.push({ card, urgency, cls: cardStatus.class });
+            cards.push({ card, urgency, cls: cardStatus.class, name: comp });
           });
 
           cards.sort((a, b) => b.urgency - a.urgency);
           renderedCards = cards;
-          renderSummary(cards);
+          updateHeroStatus(cards);
           renderCards();
         })
         .catch(err => {
           if (!navigator.onLine) setConnection(false, false);
+          container.className = "logs-grid";
           container.innerHTML = `<div class="state-box error">Error loading data: ${esc(err.message)}<br/><button type="button" onclick="loadDashboardData()">Retry</button></div>`;
         });
     }
