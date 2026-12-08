@@ -540,11 +540,67 @@
 
   <script>
     // ---- PWA: service worker + install ----
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      });
+    // ---- Auto-update: reload when a new version is deployed ----
+    let swReg = null;
+    let baselinePage = null;
+    let reloading = false;
+    let pendingReload = false;
+    let lastUpdateCheck = 0;
+
+    function hashStr(t) {
+      let h = 5381;
+      for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+      return h;
     }
+
+    function anyModalOpen() {
+      return [...document.querySelectorAll(".modal-overlay")].some(m => m.style.display === "flex");
+    }
+
+    function applyUpdate() {
+      if (reloading) return;
+      if (anyModalOpen()) { pendingReload = true; return; }
+      reloading = true;
+      pendingReload = false;
+      showToast("Updating to the latest version…");
+      setTimeout(() => location.reload(), 700);
+    }
+
+    function flushPendingReload() {
+      if (pendingReload) setTimeout(applyUpdate, 300);
+    }
+
+    async function checkForUpdate() {
+      if (reloading || !navigator.onLine) return;
+      lastUpdateCheck = Date.now();
+      try {
+        if (swReg) await swReg.update();
+        const res = await fetch("/?vcheck=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const h = hashStr(await res.text());
+        if (baselinePage === null) baselinePage = h;
+        else if (h !== baselinePage) applyUpdate();
+      } catch (e) {}
+    }
+
+    if ("serviceWorker" in navigator) {
+      let hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadController) applyUpdate();
+        hadController = true;
+      });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").then(reg => { swReg = reg; }).catch(() => {});
+        checkForUpdate();
+      });
+    } else {
+      window.addEventListener("load", checkForUpdate);
+    }
+    setInterval(checkForUpdate, 5 * 60 * 1000);
+    window.addEventListener("online", checkForUpdate);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && Date.now() - lastUpdateCheck > 15000) checkForUpdate();
+    });
 
     let deferredInstall = null;
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -851,11 +907,12 @@
       return overrides;
     }
 
-    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; flushPendingReload(); }
     function closeAllModals() {
       document.querySelectorAll(".modal-overlay").forEach(m => { m.style.display = "none"; });
+      flushPendingReload();
     }
-    window.onclick = function(e) { if (e.target.className === "modal-overlay") e.target.style.display = "none"; };
+    window.onclick = function(e) { if (e.target.className === "modal-overlay") { e.target.style.display = "none"; flushPendingReload(); } };
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeAllModals(); });
 
     function focusFirst(modalId) {

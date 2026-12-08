@@ -1,4 +1,4 @@
-const VERSION = "moto-v1";
+const VERSION = "moto-v2";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
@@ -69,6 +69,7 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has("vcheck")) return;
 
   if (url.pathname === "/api") {
     event.respondWith(networkFirstApi(request));
