@@ -3,140 +3,196 @@
 <head>
   <meta charset="UTF-8">
   <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+  <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Moto Tracker" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#2563eb" />
-  <link rel="apple-touch-icon" href="https://img.freepik.com/premium-vector/motorcycle-icon-vector_535345-5750.jpg" />
+  <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0f1c" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="Track fuel, mileage and maintenance for your motorcycle." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-  <title>Moto Tracker App</title>
+  <title>Moto Tracker</title>
 
   <style>
     :root {
-      --bg-color: #f3f4f6; --card-bg: #ffffff; --surface-2: #f9fafb; --primary: #2563eb; --primary-hover: #1d4ed8;
-      --text-main: #1f2937; --text-muted: #6b7280; --border-color: #e5e7eb; --input-bg: #ffffff;
-      --secondary-bg: #e5e7eb; --secondary-hover: #d1d5db; --track: #e5e7eb;
-      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --bg: #f4f6fb; --card: #ffffff; --surface: #f1f4f9; --text: #0f172a; --muted: #64748b;
+      --border: rgba(15,23,42,0.08); --input-bg: #ffffff; --track: #e6ebf3;
+      --primary: #2563eb; --primary-2: #6d28d9; --primary-soft: rgba(37,99,235,0.1);
+      --ok: #10b981; --warn: #f59e0b; --near: #ef4444; --over: #b91c1c; --repl: #ea580c;
+      --shadow: 0 1px 2px rgba(15,23,42,0.05), 0 8px 24px -12px rgba(15,23,42,0.12);
+      --shadow-lg: 0 24px 60px -20px rgba(15,23,42,0.35);
+      --glass: rgba(255,255,255,0.78);
+      --radius: 20px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
+      --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg-color: #0b1120; --card-bg: #151e32; --surface-2: #1b263d; --text-main: #e5e7eb; --text-muted: #94a3b8;
-        --border-color: #2a3650; --input-bg: #0f172a; --secondary-bg: #263250; --secondary-hover: #31405f; --track: #263250;
-        --shadow: 0 1px 3px rgba(0,0,0,0.5);
+        --bg: #0a0f1c; --card: #121a2c; --surface: #18223a; --text: #e8edf6; --muted: #8b9bb8;
+        --border: rgba(255,255,255,0.08); --input-bg: #0d1424; --track: #1f2a45;
+        --primary: #4f8bff; --primary-soft: rgba(79,139,255,0.16);
+        --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 10px 30px -14px rgba(0,0,0,0.6);
+        --shadow-lg: 0 24px 60px -20px rgba(0,0,0,0.8);
+        --glass: rgba(18,26,44,0.78);
       }
     }
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; padding: 0; background-color: var(--bg-color); color: var(--text-main); margin: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); margin: 0; -webkit-tap-highlight-color: transparent; line-height: 1.4; }
     button, input, select { font-family: inherit; }
     :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
 
-    .container { max-width: 900px; margin: 0 auto; padding: 0 16px 20px 16px; }
-    .header-wrapper { position: sticky; top: 0; background-color: var(--bg-color); padding: calc(14px + var(--safe-top)) 0 10px 0; z-index: 100; }
+    .app { max-width: 980px; margin: 0 auto; padding: calc(14px + var(--safe-top)) 16px calc(120px + var(--safe-bottom)) 16px; }
 
-    .floating-menu {
-      position: fixed; bottom: calc(24px + var(--safe-bottom)); right: 24px; width: 56px; height: 56px;
-      background-color: var(--primary); color: white; border-radius: 50%; border: none; padding: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0;
-      box-shadow: 0 6px 16px rgba(37,99,235,0.45); cursor: pointer; z-index: 1000;
-      transition: transform 0.15s, background-color 0.2s;
-    }
-    .floating-menu:active { transform: scale(0.92); background-color: var(--primary-hover); }
+    /* Top bar */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; display: block; }
+    .conn { font-size: 12px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+    .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+    .conn.offline i { background: var(--warn); }
 
-    .digital-panel {
-      background: #0f172a; border: 3px solid #334155; border-radius: 16px;
-      padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      box-shadow: inset 0 0 25px rgba(0,0,0,1), 0 4px 6px rgba(0,0,0,0.1);
-      cursor: pointer; position: relative; transition: transform 0.15s;
-    }
-    .digital-panel:active { transform: scale(0.99); }
-    .panel-box { background: #1e293b; padding: 10px; border-radius: 8px; border: 1px solid #0f172a; text-align: center; display: flex; flex-direction: column; justify-content: center; }
-    .panel-box.full-width { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
-    .digital-val { font-family: 'Courier New', Courier, monospace; font-size: 26px; font-weight: bold; color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.4); display: block; }
-    .digital-lbl { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; display: block; }
-    .panel-hint { grid-column: 1 / -1; text-align: center; font-size: 11px; color: #64748b; letter-spacing: 0.5px; margin-top: 2px; }
+    .offline-banner { background: rgba(245,158,11,0.14); color: #b45309; border: 1px solid rgba(245,158,11,0.35); border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    @media (prefers-color-scheme: dark) { .offline-banner { color: #fbbf24; } }
+    .offline-banner[hidden] { display: none; }
 
-    .summary-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; min-height: 28px; }
-    .summary-chip { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--card-bg); color: var(--text-main); box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 6px; }
+    /* Hero */
+    .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 20px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #1d4ed8 0%, #312e81 55%, #0f172a 100%); box-shadow: var(--shadow-lg); cursor: pointer; transition: transform 0.15s; isolation: isolate; }
+    .hero::after { content: ""; position: absolute; width: 240px; height: 240px; right: -70px; top: -90px; background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 65%); z-index: -1; }
+    .hero:active { transform: scale(0.992); }
+    .hero-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; opacity: 0.7; }
+    .hero-odo { font-family: var(--mono); font-size: clamp(40px, 11vw, 60px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin: 4px 0 2px 0; font-variant-numeric: tabular-nums; }
+    .hero-odo small { font-size: 0.32em; font-weight: 600; opacity: 0.65; margin-left: 6px; letter-spacing: 0.04em; }
+    .hero-sub { font-size: 13px; opacity: 0.75; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+    .stat { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 16px; padding: 10px 12px; min-width: 0; }
+    .stat .hero-label { font-size: 10px; }
+    .stat b { display: block; font-size: 17px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-cta { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hero-cta > span:first-child { font-size: 12px; opacity: 0.7; }
+    .hero-btn { width: auto; margin: 0; padding: 10px 16px; min-height: 40px; background: #fff; color: #1e3a8a; font-size: 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
+    .hero-btn:hover { background: #eef2ff; }
+
+    /* Section header + chips */
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 10px 0; flex-wrap: wrap; }
+    .section-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .chips { display: flex; gap: 6px; }
+    .chip { width: auto; margin: 0; min-height: 34px; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 999px; background: var(--card); color: var(--muted); box-shadow: var(--shadow); border: 1px solid transparent; }
+    .chip:hover { background: var(--card); color: var(--text); }
+    .chip.active { background: var(--primary); color: #fff; }
+    .chip.active:hover { background: var(--primary); color: #fff; }
+
+    .summary-row { display: flex; gap: 8px; flex-wrap: wrap; min-height: 0; margin-bottom: 4px; }
+    .summary-chip { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--card); color: var(--text); box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 6px; }
     .summary-chip .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 10000; align-items: flex-end; justify-content: center; backdrop-filter: blur(2px); }
-    .modal-content { background: var(--card-bg); padding: 22px 20px calc(22px + var(--safe-bottom)) 20px; border-radius: 20px 20px 0 0; width: 100%; max-width: 520px; color: var(--text-main); position: relative; max-height: 92vh; overflow-y: auto; animation: sheet-up 0.22s ease-out; overscroll-behavior: contain; }
-    .modal-content::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--border-color); margin: -10px auto 12px auto; }
-    @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    /* Cards */
+    .logs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .component-card { position: relative; display: flex; gap: 14px; align-items: flex-start; background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s, box-shadow 0.2s; animation: card-in 0.35s ease-out both; }
+    .component-card:hover { box-shadow: var(--shadow-lg); }
+    .component-card:active { transform: scale(0.985); }
+    @keyframes card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .ring { position: relative; width: 60px; height: 60px; flex: none; }
+    .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+    .ring .trk { stroke: var(--track); }
+    .ring .val { transition: stroke-dashoffset 0.7s cubic-bezier(.2,.8,.2,1); }
+    .ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .card-main { flex: 1; min-width: 0; }
+    .comp-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .comp-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .alert-badge { font-size: 10px; padding: 4px 8px; border-radius: 999px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; flex: none; }
+    .alert-badge.good { background: rgba(16,185,129,0.15); color: #059669; }
+    .alert-badge.warning { background: rgba(245,158,11,0.18); color: #b45309; }
+    .alert-badge.neardue { background: rgba(239,68,68,0.15); color: #dc2626; }
+    .alert-badge.overdue { background: #b91c1c; color: #fff; }
+    .alert-badge.replacement { background: rgba(234,88,12,0.18); color: #c2410c; }
+    .alert-badge.nodata { background: var(--surface); color: var(--muted); }
+    @media (prefers-color-scheme: dark) {
+      .alert-badge.good { color: #34d399; } .alert-badge.warning { color: #fbbf24; }
+      .alert-badge.neardue { color: #f87171; } .alert-badge.replacement { color: #fb923c; }
+    }
+    .meter { margin-bottom: 8px; }
+    .meter-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .meter-row b { color: var(--text); font-weight: 700; }
+    .bar { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .bar > i { display: block; height: 100%; border-radius: 999px; transition: width 0.6s cubic-bezier(.2,.8,.2,1); }
+    .info-text { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .action-text { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .skeleton-card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); display: flex; gap: 14px; }
+    .skeleton { background: linear-gradient(90deg, var(--track) 25%, var(--surface) 50%, var(--track) 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite; border-radius: 8px; }
+    @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .skel-ring { width: 60px; height: 60px; border-radius: 50%; flex: none; }
+    .skel-title { height: 18px; width: 60%; margin-bottom: 14px; }
+    .skel-text { height: 10px; width: 100%; margin-bottom: 10px; }
+
+    .state-box { grid-column: 1 / -1; text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14px; }
+    .state-box.error { color: var(--near); }
+    .state-box button { width: auto; margin-top: 12px; padding: 10px 22px; }
+
+    /* Floating tab bar */
+    .tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--safe-bottom)); width: min(92%, 420px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 8px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--border); box-shadow: var(--shadow-lg); z-index: 1000; }
+    .tab { margin: 0; width: 100%; min-height: 48px; padding: 6px 10px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; }
+    .tab:hover { background: var(--primary-soft); color: var(--primary); }
+    .tab svg { width: 22px; height: 22px; }
+    .tab-main { width: 58px; height: 58px; min-height: 58px; padding: 0; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 8px 20px -6px rgba(79,70,229,0.7); margin-top: -22px; }
+    .tab-main:hover { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; filter: brightness(1.08); }
+    .tab-main svg { width: 26px; height: 26px; }
+
+    /* Sheets */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.55); z-index: 10000; align-items: flex-end; justify-content: center; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+    .modal-content { background: var(--card); padding: 22px 20px calc(22px + var(--safe-bottom)) 20px; border-radius: 28px 28px 0 0; width: 100%; max-width: 520px; color: var(--text); position: relative; max-height: 92vh; overflow-y: auto; animation: sheet-up 0.26s cubic-bezier(.2,.8,.2,1); overscroll-behavior: contain; border: 1px solid var(--border); }
+    .modal-content::before { content: ""; display: block; width: 42px; height: 5px; border-radius: 5px; background: var(--track); margin: -10px auto 14px auto; }
+    @keyframes sheet-up { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
     @media (min-width: 600px) {
       .modal-overlay { align-items: center; }
-      .modal-content { border-radius: 16px; padding-bottom: 22px; }
+      .modal-content { border-radius: 24px; padding-bottom: 22px; }
       .modal-content::before { display: none; }
     }
-    .close-modal { position: sticky; top: 0; float: right; z-index: 5; width: 36px; height: 36px; margin: -6px -6px 0 0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 26px; color: var(--text-muted); line-height: 1; border-radius: 50%; background: var(--surface-2); border: none; padding: 0; }
-    .modal-content h2 { margin: 0 0 6px 0; font-size: 20px; }
+    .close-modal { position: sticky; top: 0; float: right; z-index: 5; width: 36px; height: 36px; margin: -6px -6px 0 0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 24px; color: var(--muted); line-height: 1; border-radius: 50%; background: var(--surface); border: none; padding: 0; min-height: 36px; }
+    .close-modal:hover { background: var(--track); }
+    .modal-content h2 { margin: 0 0 6px 0; font-size: 21px; letter-spacing: -0.02em; }
 
-    .section-divider { margin: 18px 0 8px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); font-size: 13px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; }
+    .section-divider { margin: 20px 0 8px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.08em; }
     .form-group { margin-top: 12px; }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .form-grid-2 .form-group { margin-top: 0; }
-    label { font-weight: 600; display: block; margin-bottom: 5px; font-size: 13px; }
-    input, select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; font-size: 16px; background: var(--input-bg); color: var(--text-main); min-height: 46px; }
+    label { font-weight: 600; display: block; margin-bottom: 5px; font-size: 13px; color: var(--muted); }
+    input, select { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; font-size: 16px; background: var(--input-bg); color: var(--text); min-height: 48px; transition: border-color 0.15s, box-shadow 0.15s; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
     input:disabled { opacity: 0.5; }
-    .hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .btn-container { text-align: center; margin-top: 22px; }
-    button { padding: 14px 28px; background-color: var(--primary); color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 600; width: 100%; margin-bottom: 10px; min-height: 48px; transition: background-color 0.15s, transform 0.1s; }
+    button { padding: 14px 28px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: white; border: none; border-radius: 14px; cursor: pointer; font-size: 16px; font-weight: 700; width: 100%; margin-bottom: 10px; min-height: 50px; transition: filter 0.15s, transform 0.1s, background-color 0.15s; }
     button:active { transform: scale(0.98); }
-    button.secondary { background-color: var(--secondary-bg); color: var(--text-main); }
-    button.secondary:hover { background-color: var(--secondary-hover); }
-    button:hover { background-color: var(--primary-hover); }
-    button:disabled { background-color: #9ca3af; cursor: not-allowed; }
-    button.ghost { background: transparent; color: var(--primary); border: 1px solid var(--border-color); }
+    button:hover { filter: brightness(1.08); }
+    button.secondary { background: var(--surface); color: var(--text); }
+    button.secondary:hover { background: var(--track); filter: none; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; filter: none; }
 
-    .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--secondary-bg); padding: 4px; border-radius: 12px; margin-top: 12px; }
-    .segmented button { margin: 0; padding: 10px; min-height: 40px; font-size: 14px; background: transparent; color: var(--text-muted); border-radius: 9px; }
-    .segmented button.active { background: var(--card-bg); color: var(--text-main); box-shadow: var(--shadow); }
+    .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface); padding: 4px; border-radius: 16px; margin-top: 12px; }
+    .segmented button { margin: 0; padding: 10px; min-height: 42px; font-size: 14px; background: transparent; color: var(--muted); border-radius: 12px; }
+    .segmented button:hover { filter: none; color: var(--text); }
+    .segmented button.active { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
 
-    .comp-fin-row { background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 10px; margin-top: 10px; overflow: hidden; }
-    .comp-fin-row summary { list-style: none; cursor: pointer; padding: 13px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text-main); user-select: none; }
+    .comp-fin-row { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-top: 10px; overflow: hidden; }
+    .comp-fin-row summary { list-style: none; cursor: pointer; padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text); user-select: none; }
     .comp-fin-row summary::-webkit-details-marker { display: none; }
-    .comp-fin-badge { font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--secondary-bg); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-    .comp-fin-badge.custom { color: #1d4ed8; background: #dbeafe; }
-    .comp-fin-body { padding: 0 12px 12px 12px; border-top: 1px solid var(--border-color); }
+    .comp-fin-badge { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--track); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .comp-fin-badge.custom { color: var(--primary); background: var(--primary-soft); }
+    .comp-fin-body { padding: 0 12px 12px 12px; border-top: 1px solid var(--border); }
     .comp-fin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .comp-fin-grid label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-    .comp-fin-grid input, .comp-fin-grid select { padding: 8px; font-size: 16px; min-height: 40px; }
+    .comp-fin-grid label { font-size: 11px; margin-bottom: 4px; }
+    .comp-fin-grid input, .comp-fin-grid select { padding: 8px 10px; min-height: 42px; }
 
-    .logs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; padding-bottom: calc(100px + var(--safe-bottom)); margin-top: 12px; }
-
-    .component-card { background: var(--card-bg); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s; border-left: 5px solid transparent; }
-    .component-card:active { transform: scale(0.98); }
-    .comp-title { margin: 0 0 10px 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; gap: 8px; }
-    .comp-title span:first-child { overflow: hidden; text-overflow: ellipsis; }
-
-    .progress-bar-container { position: relative; background: var(--track); height: 24px; border-radius: 6px; overflow: hidden; margin-bottom: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.15); }
-    .progress-bar-fill { height: 100%; transition: width 0.4s ease-in-out; }
-    .progress-bar-text { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #ffffff; text-shadow: 1px 1px 2px rgba(0,0,0,0.8), -1px -1px 2px rgba(0,0,0,0.4); letter-spacing: 0.5px; z-index: 2; pointer-events: none; }
-
-    .alert-badge { font-size: 10px; padding: 4px 8px; border-radius: 6px; font-weight: bold; text-transform: uppercase; white-space: nowrap; }
-    .alert-badge.good { background: #dcfce7; color: #166534; }
-    .alert-badge.warning { background: #fef3c7; color: #b45309; }
-    .alert-badge.neardue { background: #fee2e2; color: #ef4444; }
-    .alert-badge.overdue { background: #7f1d1d; color: #fca5a5; }
-    .alert-badge.replacement { background: #ffedd5; color: #ea580c; }
-    .alert-badge.nodata { background: #f3f4f6; color: #4b5563; }
-
-    .info-text { font-size: 13px; font-weight: 600; color: var(--text-muted); }
-    .action-text { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
-
-    .skeleton-card { background: var(--card-bg); border-radius: 14px; padding: 15px; box-shadow: var(--shadow); }
-    .skeleton { background: linear-gradient(90deg, var(--track) 25%, var(--surface-2) 50%, var(--track) 75%); background-size: 200% 100%; animation: skeleton-loading 1.5s infinite; border-radius: 4px; }
-    @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .skel-title { height: 20px; width: 60%; margin-bottom: 15px; }
-    .skel-text { height: 24px; width: 100%; margin-bottom: 8px; }
-
-    .state-box { grid-column: 1 / -1; text-align: center; padding: 30px 16px; color: var(--text-muted); font-size: 14px; }
-    .state-box.error { color: #ef4444; }
-    .state-box button { width: auto; margin-top: 12px; padding: 10px 22px; }
-
-    .toast { position: fixed; left: 50%; bottom: calc(96px + var(--safe-bottom)); transform: translate(-50%, 20px); background: #111827; color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 20000; max-width: 90%; }
+    .toast { position: fixed; left: 50%; bottom: calc(100px + var(--safe-bottom)); transform: translate(-50%, 20px); background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 20000; max-width: 90%; box-shadow: var(--shadow-lg); }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .toast.error { background: #b91c1c; }
 
@@ -145,37 +201,50 @@
 </head>
 <body>
 
-  <button class="floating-menu" onclick="openMenuModal()" aria-label="Open menu">☰</button>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <div id="appContainer" class="container">
-    <div class="header-wrapper">
-      <div class="digital-panel" onclick="openFuelModal()" role="button" tabindex="0" aria-label="Log fuel" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFuelModal();}">
-        <div class="panel-box full-width">
-          <div style="text-align: left;">
-            <span class="digital-lbl">ODO (KM)</span>
-            <span class="digital-val" id="globalOdo">--</span>
-          </div>
-          <div style="text-align: right;">
-            <span class="digital-lbl">Last Full Tank</span>
-            <span class="digital-val" id="lastFullDate" style="font-size: 18px;">--</span>
-          </div>
-        </div>
-        <div class="panel-box">
-          <span class="digital-lbl">Avg KM/L</span>
-          <span class="digital-val" id="avgCons" style="font-size: 20px;">--</span>
-        </div>
-        <div class="panel-box">
-          <span class="digital-lbl">Est. Range</span>
-          <span class="digital-val" id="estRange" style="font-size: 20px;">--</span>
-        </div>
-        <div class="panel-hint">TAP TO LOG FUEL</div>
-      </div>
-      <div class="summary-row" id="summaryRow"></div>
+  <main id="appContainer" class="app">
+    <div class="topbar">
+      <div class="brand"><img src="/icon.svg" alt="" />Moto Tracker</div>
+      <span class="conn" id="connChip"><i></i><span id="connText">Online</span></span>
     </div>
 
+    <div id="offlineBanner" class="offline-banner" hidden>Offline — showing your last saved data. Saving is unavailable until you reconnect.</div>
+
+    <section class="hero" onclick="openFuelModal()" role="button" tabindex="0" aria-label="Log fuel" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFuelModal();}">
+      <div class="hero-label">Odometer</div>
+      <div class="hero-odo"><span id="globalOdo">--</span><small>KM</small></div>
+      <div class="hero-sub">Last full tank: <span id="lastFullDate">--</span></div>
+      <div class="hero-stats">
+        <div class="stat"><span class="hero-label">Avg km/L</span><b id="avgCons">--</b></div>
+        <div class="stat"><span class="hero-label">Est. range</span><b id="estRange">--</b></div>
+        <div class="stat"><span class="hero-label">Status</span><b id="heroStatus">--</b></div>
+      </div>
+      <div class="hero-cta"><span>Tap anywhere to log fuel</span><span class="hero-btn" aria-hidden="true">+ Fuel up</span></div>
+    </section>
+
+    <div class="section-head">
+      <h2>Maintenance</h2>
+      <div class="chips" role="group" aria-label="Filter components">
+        <button type="button" class="chip active" id="chipAll" onclick="setFilter('all')">All</button>
+        <button type="button" class="chip" id="chipAttn" onclick="setFilter('attention')">Needs attention</button>
+      </div>
+    </div>
+    <div class="summary-row" id="summaryRow"></div>
     <div id="logsContainer" class="logs-grid"></div>
-  </div>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <button type="button" class="tab" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home
+    </button>
+    <button type="button" class="tab tab-main" onclick="openFuelModal()" aria-label="Log fuel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" class="tab" onclick="openMenuModal()" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu
+    </button>
+  </nav>
 
   <!-- MENU MODAL -->
   <div class="modal-overlay" id="menuModal">
@@ -186,6 +255,8 @@
         <button onclick="openAddCompModal()">Add New Component</button>
         <button onclick="openFinanceSettingsModal()" class="secondary">Finance API Settings</button>
         <button onclick="openChangePinModal()" class="secondary">Change PIN</button>
+        <button type="button" id="installBtn" class="secondary" style="display:none" onclick="installApp()">Install App</button>
+        <div id="iosHint" class="hint" style="display:none">To install: tap the Share button, then “Add to Home Screen”.</div>
       </div>
     </div>
   </div>
@@ -394,13 +465,13 @@
   <div class="modal-overlay" id="compModal">
     <div class="modal-content">
       <button type="button" class="close-modal" onclick='closeModal("compModal")' aria-label="Close">&times;</button>
-      <h2 style="border-bottom: 2px solid var(--primary); padding-bottom: 10px; display: flex; align-items: center; padding-right: 30px;">
+      <h2 style="display: flex; align-items: center; padding-right: 30px;">
         <span id="modalCompTitle"></span>
         <span style="cursor:pointer; font-size: 20px; margin-left: 10px;" onclick="openEditCompModal()" title="Edit Interval" role="button" aria-label="Edit interval">⚙️</span>
       </h2>
 
-      <button type="button" class="secondary" onclick="togglePrevRemark()" style="margin-top: 12px; margin-bottom: 12px; font-size: 14px; padding: 10px; min-height: 40px;">Show Previous Remark</button>
-      <div id="prevRemarkText" style="display:none; font-size: 13px; color: var(--text-muted); background: var(--surface-2); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 15px;"></div>
+      <button type="button" class="secondary" onclick="togglePrevRemark()" style="margin-top: 12px; margin-bottom: 12px; font-size: 14px; padding: 10px; min-height: 42px;">Show Previous Remark</button>
+      <div id="prevRemarkText" style="display:none; font-size: 13px; color: var(--muted); background: var(--surface); padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 15px;"></div>
 
       <form id="compForm">
         <input type="hidden" id="compName" name="component" />
@@ -424,21 +495,48 @@
   </div>
 
   <script>
-    const manifestData = {
-      name: "Moto Tracker",
-      short_name: "MotoApp",
-      display: "standalone",
-      start_url: window.location.href,
-      background_color: "#f3f4f6",
-      theme_color: "#2563eb",
-      icons: [{ src: "https://img.freepik.com/premium-vector/motorcycle-icon-vector_535345-5750.jpg", sizes: "512x512", type: "image/jpeg" }]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
-    const link = document.createElement("link");
-    link.rel = "manifest";
-    link.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(link);
+    // ---- PWA: service worker + install ----
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
 
+    let deferredInstall = null;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstall = e;
+      if (!isStandalone) document.getElementById("installBtn").style.display = "block";
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstall = null;
+      document.getElementById("installBtn").style.display = "none";
+      showToast("App installed ✓");
+    });
+    if (!isStandalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      document.getElementById("iosHint").style.display = "block";
+    }
+    function installApp() {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      deferredInstall.userChoice.finally(() => {
+        deferredInstall = null;
+        document.getElementById("installBtn").style.display = "none";
+      });
+    }
+
+    function setConnection(online, fromCache) {
+      const chip = document.getElementById("connChip");
+      chip.classList.toggle("offline", !online);
+      document.getElementById("connText").innerText = online ? "Online" : "Offline";
+      document.getElementById("offlineBanner").hidden = online && !fromCache;
+    }
+    let showingCached = false;
+    window.addEventListener("online", () => { setConnection(true, false); loadDashboardData(); });
+    window.addEventListener("offline", () => setConnection(false, showingCached));
+
+    // ---- App ----
     const WEB_APP_URL = "/api";
 
     const SUB_GROUP_KEYS = ["sub_group_1", "sub_group_2", "sub_group_3", "sub_group_4", "sub_group_5"];
@@ -494,7 +592,13 @@
     };
     let appPin = "1234";
     let lastLoadedAt = 0;
+    let renderedCards = [];
+    let currentFilter = "all";
     const PIN_KEY = "motoAppSavedPin";
+    const FILTER_KEY = "motoAppFilter";
+    const ATTENTION = ["overdue", "neardue", "warning", "replacement"];
+
+    try { currentFilter = localStorage.getItem(FILTER_KEY) === "attention" ? "attention" : "all"; } catch (e) {}
 
     function esc(s) {
       return String(s === null || s === undefined ? "" : s)
@@ -830,7 +934,7 @@
 
         btn.disabled = true;
         btn.innerText = "Saving...";
-        status.style.color = "var(--text-main)";
+        status.style.color = "var(--text)";
         status.innerText = "";
 
         const data = new URLSearchParams(new FormData(this));
@@ -859,7 +963,7 @@
           })
           .catch(err => {
             status.style.color = "#ef4444";
-            status.innerText = `Error: ${err.message}`;
+            status.innerText = navigator.onLine ? `Error: ${err.message}` : "You're offline. Reconnect to save.";
             showToast("Save failed", true);
             btn.disabled = false;
             btn.innerText = originalLabel;
@@ -873,6 +977,12 @@
     handleFormSubmit("editCompForm", "config_edit", "submitEditCompBtn", "editCompStatus");
     handleFormSubmit("changePinForm", "change_pin", "submitChangePinBtn", "changePinStatus");
     handleFormSubmit("financeSettingsForm", "finance_settings", "submitFinanceSettingsBtn", "financeSettingsStatus");
+
+    function setFilter(f) {
+      currentFilter = f;
+      try { localStorage.setItem(FILTER_KEY, f); } catch (e) {}
+      renderCards();
+    }
 
     function renderSummary(items) {
       const row = document.getElementById("summaryRow");
@@ -902,17 +1012,59 @@
         chip.innerHTML = `<span class="dot" style="background:#10b981"></span>All components good`;
         row.appendChild(chip);
       }
+
+      const hs = document.getElementById("heroStatus");
+      if (items.length === 0) hs.innerText = "--";
+      else if (counts.overdue + counts.replacement > 0) hs.innerText = (counts.overdue + counts.replacement) + " urgent";
+      else if (counts.neardue + counts.warning > 0) hs.innerText = (counts.neardue + counts.warning) + " soon";
+      else hs.innerText = "All good";
+    }
+
+    function renderCards() {
+      const container = document.getElementById("logsContainer");
+      const attn = renderedCards.filter(c => ATTENTION.includes(c.cls));
+      document.getElementById("chipAll").classList.toggle("active", currentFilter === "all");
+      document.getElementById("chipAttn").classList.toggle("active", currentFilter === "attention");
+      document.getElementById("chipAll").innerText = `All (${renderedCards.length})`;
+      document.getElementById("chipAttn").innerText = `Needs attention (${attn.length})`;
+
+      container.innerHTML = "";
+      if (renderedCards.length === 0) {
+        container.innerHTML = `<div class="state-box">No components yet.<br/>Open the menu to add your first one.</div>`;
+        return;
+      }
+      const list = currentFilter === "attention" ? attn : renderedCards;
+      if (list.length === 0) {
+        container.innerHTML = `<div class="state-box">Nothing needs attention right now ✓</div>`;
+        return;
+      }
+      list.forEach((c, i) => {
+        c.card.style.animationDelay = Math.min(i * 40, 300) + "ms";
+        container.appendChild(c.card);
+      });
+    }
+
+    function buildRing(pct, color, label) {
+      const r = 26, C = 2 * Math.PI * r;
+      const clamped = Math.max(0, Math.min(pct, 100));
+      const offset = C * (1 - clamped / 100);
+      return `<div class="ring"><svg viewBox="0 0 64 64"><circle class="trk" cx="32" cy="32" r="${r}"></circle><circle class="val" cx="32" cy="32" r="${r}" stroke="${color}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle></svg><div class="ring-label" style="color:${color}">${label}</div></div>`;
+    }
+
+    function buildMeter(name, remainingText, pct, color) {
+      return `<div class="meter"><div class="meter-row"><span>${name}</span><b>${remainingText}</b></div><div class="bar"><i style="width:${Math.max(0, Math.min(pct, 100))}%;background:${color}"></i></div></div>`;
     }
 
     function loadDashboardData() {
       const container = document.getElementById("logsContainer");
       container.innerHTML = `
-        <div class="skeleton-card"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div>
-        <div class="skeleton-card"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div>
+        <div class="skeleton-card"><div class="skeleton skel-ring"></div><div style="flex:1"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div></div>
+        <div class="skeleton-card"><div class="skeleton skel-ring"></div><div style="flex:1"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div></div>
       `;
 
       fetch(WEB_APP_URL)
         .then(async res => {
+          const fromCache = res.headers.get("X-From-Cache") === "1";
           const text = await res.text();
           let data;
           try {
@@ -923,10 +1075,12 @@
           if (!res.ok || data.error) {
             throw new Error(data.error || `HTTP ${res.status}`);
           }
-          return data;
+          return { data, fromCache };
         })
-        .then(data => {
+        .then(({ data, fromCache }) => {
           lastLoadedAt = Date.now();
+          showingCached = fromCache;
+          setConnection(navigator.onLine && !fromCache, fromCache);
 
           if (data.settings) {
             const pinObj = data.settings.find(s => s.Setting === "PIN");
@@ -945,7 +1099,6 @@
             }
           }
 
-          container.innerHTML = "";
           const fData = data.fuel || [];
           globalMaintenanceData = data.maintenance || [];
           const configData = data.config || [];
@@ -979,7 +1132,7 @@
                 month: "short", day: "numeric", year: "numeric"
               });
             } else {
-              document.getElementById("lastFullDate").innerText = "No Full Tanks";
+              document.getElementById("lastFullDate").innerText = "None yet";
             }
 
             if (fullTanks.length >= 2) {
@@ -1011,6 +1164,7 @@
               document.getElementById("estRange").innerText = "Need 2 Full";
             }
           } else {
+            document.getElementById("lastFullDate").innerText = "--";
             document.getElementById("avgCons").innerText = "No Data";
             document.getElementById("estRange").innerText = "No Data";
           }
@@ -1022,8 +1176,10 @@
               .filter(r => r.Component === comp)
               .sort((a, b) => new Date(b.Date) - new Date(a.Date));
             const latest = logs[0];
-            let cardStatus = { color: "#9ca3af", badge: "No Data", class: "nodata" };
-            let barsHtml = "";
+            let cardStatus = { color: "#94a3b8", badge: "No Data", class: "nodata" };
+            let bodyHtml = "";
+            let ringPct = 0;
+            let ringLabel = "—";
             let urgency = -1;
 
             if (latest) {
@@ -1036,47 +1192,52 @@
                 return { color: "#10b981", badge: "Good", class: "good" };
               };
 
+              const kmLeft = dynamicConfig[comp].km - kmDiff;
               const kmPct = (kmDiff / dynamicConfig[comp].km) * 100;
               const kmStat = getStat(kmPct);
               cardStatus = kmStat;
               urgency = kmPct;
-              barsHtml += `<div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.max(0, Math.min(kmPct, 100))}%;background:${kmStat.color}"></div><div class="progress-bar-text">${(dynamicConfig[comp].km - kmDiff).toLocaleString()}/${dynamicConfig[comp].km.toLocaleString()} km - ${Math.round(kmPct)}%</div></div>`;
+              ringPct = kmPct;
+              bodyHtml += buildMeter("Distance", kmLeft >= 0 ? `${Math.round(kmLeft).toLocaleString()} km left` : `${Math.round(-kmLeft).toLocaleString()} km over`, kmPct, kmStat.color);
 
               if (dynamicConfig[comp].mo) {
+                const moLeft = dynamicConfig[comp].mo - mDiff;
                 const moPct = (mDiff / dynamicConfig[comp].mo) * 100;
                 const moStat = getStat(moPct);
-                if (moPct > kmPct) { cardStatus = moStat; urgency = moPct; }
-                barsHtml += `<div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.max(0, Math.min(moPct, 100))}%;background:${moStat.color}"></div><div class="progress-bar-text">${(dynamicConfig[comp].mo - mDiff).toFixed(1)}/${dynamicConfig[comp].mo} mo - ${Math.round(moPct)}%</div></div>`;
+                if (moPct > kmPct) { cardStatus = moStat; urgency = moPct; ringPct = moPct; }
+                bodyHtml += buildMeter("Time", moLeft >= 0 ? `${moLeft.toFixed(1)} mo left` : `${(-moLeft).toFixed(1)} mo over`, moPct, moStat.color);
               }
+
+              ringLabel = Math.round(ringPct) + "%";
 
               if (latest.Action === "Not Working") {
                 cardStatus = { color: "#ea580c", badge: "For Replacement", class: "replacement" };
                 urgency = 1000;
+                ringPct = 100;
+                ringLabel = "!";
               }
             } else {
-              barsHtml = `<div class="info-text" style="margin-bottom:15px;">Waiting for record. Tap to add the first one.</div>`;
+              bodyHtml = `<div class="info-text">Waiting for record. Tap to add the first one.</div>`;
             }
 
             const card = document.createElement("div");
             card.className = "component-card";
-            card.style.borderLeftColor = cardStatus.color;
             card.setAttribute("role", "button");
             card.tabIndex = 0;
             card.onclick = () => openCompModal(comp);
             card.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openCompModal(comp); } };
-            card.innerHTML = `<div class="comp-title"><span>${esc(comp)}</span><span class="alert-badge ${cardStatus.class}">${cardStatus.badge}</span></div>${barsHtml}<div class="action-text">Updated: ${latest ? esc(latest.Action) : "--"} @ ${latest ? Number(latest.Odometer).toLocaleString() : "--"} km${latest ? " · " + esc(new Date(latest.Date).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : ""}</div>`;
+            card.innerHTML = buildRing(ringPct, cardStatus.color, ringLabel) +
+              `<div class="card-main"><div class="comp-title"><span class="comp-name">${esc(comp)}</span><span class="alert-badge ${cardStatus.class}">${cardStatus.badge}</span></div>${bodyHtml}<div class="action-text">${latest ? esc(latest.Action) + " @ " + Number(latest.Odometer).toLocaleString() + " km · " + esc(new Date(latest.Date).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : "No records yet"}</div></div>`;
             cards.push({ card, urgency, cls: cardStatus.class });
           });
 
           cards.sort((a, b) => b.urgency - a.urgency);
-          cards.forEach(c => container.appendChild(c.card));
+          renderedCards = cards;
           renderSummary(cards);
-
-          if (cards.length === 0) {
-            container.innerHTML = `<div class="state-box">No components yet.<br/>Tap the menu button to add your first one.</div>`;
-          }
+          renderCards();
         })
         .catch(err => {
+          if (!navigator.onLine) setConnection(false, false);
           container.innerHTML = `<div class="state-box error">Error loading data: ${esc(err.message)}<br/><button type="button" onclick="loadDashboardData()">Retry</button></div>`;
         });
     }
@@ -1088,7 +1249,11 @@
       }
     });
 
+    if (!navigator.onLine) setConnection(false, false);
     loadDashboardData();
+    if (new URLSearchParams(location.search).get("action") === "fuel") {
+      setTimeout(openFuelModal, 300);
+    }
   </script>
 </body>
 </html>
