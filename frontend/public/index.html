@@ -231,7 +231,7 @@
       </div>
     </div>
 
-    <div id="offlineBanner" class="offline-banner" hidden>Offline — showing your last saved data. Saving is unavailable until you reconnect.</div>
+    <div id="offlineBanner" class="offline-banner" hidden>Offline — showing your last saved data. Changes you save are kept on this device and upload when you reconnect.</div>
 
     <section class="hero" onclick="openFuelModal()" role="button" tabindex="0" aria-label="Log fuel" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFuelModal();}">
       <div class="hero-top">
@@ -574,9 +574,10 @@
     async function manualVersionCheck() {
       const label = document.getElementById("connText");
       const prev = label.innerText;
+      await flushQueue();
       label.innerText = "Checking…";
       const result = await checkForUpdate();
-      label.innerText = prev;
+      updateConnText();
       if (result === "latest") showToast("You're on the latest version ✓");
       else if (result === "offline") showToast("Offline — can't check for updates", true);
       else if (result === "error") showToast("Couldn't check for updates", true);
@@ -628,11 +629,11 @@
     function setConnection(online, fromCache) {
       const chip = document.getElementById("connChip");
       chip.classList.toggle("offline", !online);
-      document.getElementById("connText").innerText = online ? "Online" : "Offline";
+      updateConnText();
       document.getElementById("offlineBanner").hidden = online && !fromCache;
     }
     let showingCached = false;
-    window.addEventListener("online", () => { setConnection(true, false); loadDashboardData(); });
+    window.addEventListener("online", () => { setConnection(true, false); flushQueue().then(n => { if (!n) loadDashboardData(); }); });
     window.addEventListener("offline", () => setConnection(false, showingCached));
 
     // ---- App ----
@@ -1018,6 +1019,66 @@
       el.style.display = el.style.display === "none" ? "block" : "none";
     }
 
+    // ---- Offline save queue ----
+    const QUEUE_KEY = "motoPendingSaves";
+    const QUEUEABLE = new Set(["fuel", "maintenance", "config_add", "config_edit", "finance_settings"]);
+    let flushing = false;
+
+    function loadQueue() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY)) || []; } catch (e) { return []; }
+    }
+    function storeQueue(q) {
+      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); return true; } catch (e) { return false; }
+    }
+    function enqueueSave(typeStr, params) {
+      params.set("client_ts", new Date().toISOString());
+      const q = loadQueue();
+      q.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2), type: typeStr, body: params.toString() });
+      const ok = storeQueue(q);
+      updateConnText();
+      return ok;
+    }
+
+    function updateConnText() {
+      const n = loadQueue().length;
+      const online = navigator.onLine;
+      const label = document.getElementById("connText");
+      if (flushing) label.innerText = "Syncing…";
+      else if (online) label.innerText = n ? `${n} pending` : "Online";
+      else label.innerText = n ? `Offline · ${n}` : "Offline";
+    }
+
+    async function flushQueue() {
+      if (flushing || !navigator.onLine || loadQueue().length === 0) return 0;
+      flushing = true;
+      updateConnText();
+      let sent = 0;
+      try {
+        let q;
+        while ((q = loadQueue()).length > 0) {
+          const item = q[0];
+          let res;
+          try {
+            res = await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams(item.body) });
+          } catch (e) { break; }
+          let parsed = {};
+          try { parsed = JSON.parse(await res.text()); } catch (e) {}
+          if (res.status >= 500) break;
+          storeQueue(loadQueue().filter(i => i.id !== item.id));
+          if (!res.ok || parsed.error) showToast("A saved change was rejected: " + (parsed.error || "HTTP " + res.status), true);
+          else sent++;
+        }
+      } finally {
+        flushing = false;
+        updateConnText();
+      }
+      if (sent > 0) {
+        showToast(`Uploaded ${sent} saved change${sent > 1 ? "s" : ""} ✓`);
+        loadDashboardData();
+      }
+      return sent;
+    }
+
     function handleFormSubmit(formId, typeStr, btnId, statusId) {
       document.getElementById(formId).addEventListener("submit", function(e) {
         e.preventDefault();
@@ -1050,6 +1111,33 @@
         const data = new URLSearchParams(new FormData(this));
         data.append("type", typeStr);
 
+        const form = this;
+        const done = (toastMsg) => {
+          haptic();
+          showToast(toastMsg);
+          closeModal(formId.replace("Form", "Modal"));
+          btn.disabled = false;
+          btn.innerText = originalLabel;
+          form.reset();
+          status.innerText = "";
+        };
+        const queueIt = () => {
+          if (!QUEUEABLE.has(typeStr)) return false;
+          if (!enqueueSave(typeStr, data)) return false;
+          done("Saved offline — will upload when you're back online");
+          return true;
+        };
+
+        if (!navigator.onLine) {
+          if (queueIt()) return;
+          status.style.color = "#ef4444";
+          status.innerText = QUEUEABLE.has(typeStr) ? "Couldn't store this change on the device." : "This needs a connection. Reconnect and try again.";
+          showToast("Save failed", true);
+          btn.disabled = false;
+          btn.innerText = originalLabel;
+          return;
+        }
+
         fetch(WEB_APP_URL, { method: "POST", body: data })
           .then(async res => {
             const text = await res.text();
@@ -1058,22 +1146,17 @@
             if (!res.ok || parsed.error) {
               throw new Error(parsed.error || `HTTP ${res.status}`);
             }
-            haptic();
-            showToast("Saved ✓");
             if (typeStr === "change_pin") {
-              appPin = this.querySelector('input[name="new_pin"]').value;
+              appPin = form.querySelector('input[name="new_pin"]').value;
               setValidPin(appPin);
             }
-            closeModal(formId.replace("Form", "Modal"));
-            btn.disabled = false;
-            btn.innerText = originalLabel;
-            this.reset();
-            status.innerText = "";
+            done("Saved ✓");
             loadDashboardData();
           })
           .catch(err => {
+            if (err instanceof TypeError && queueIt()) return;
             status.style.color = "#ef4444";
-            status.innerText = navigator.onLine ? `Error: ${err.message}` : "You're offline. Reconnect to save.";
+            status.innerText = `Error: ${err.message}`;
             showToast("Save failed", true);
             btn.disabled = false;
             btn.innerText = originalLabel;
@@ -1452,7 +1535,10 @@
     });
 
     if (!navigator.onLine) setConnection(false, false);
-    loadDashboardData();
+    updateConnText();
+    flushQueue().then(n => { if (!n) loadDashboardData(); });
+    setInterval(() => { flushQueue(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") flushQueue(); });
     if (new URLSearchParams(location.search).get("action") === "fuel") {
       setTimeout(openFuelModal, 300);
     }

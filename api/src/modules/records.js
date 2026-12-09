@@ -7,8 +7,18 @@ const ALLOWED_NECESSITY = new Set(["", "Need", "Want", "Savings"]);
 const ALLOWED_EXCLUDE = new Set(["", "true", "false"]);
 const SUB_GROUP_KEYS = ["sub_group_1", "sub_group_2", "sub_group_3", "sub_group_4", "sub_group_5"];
 
-function getManilaTimestamp() {
-  return new Date()
+// Uses the time the entry was saved on the device (for entries queued while offline),
+// falling back to "now" if it is missing, invalid, in the future, or older than 90 days.
+function getManilaTimestamp(clientTs) {
+  let when = new Date();
+  if (clientTs) {
+    const parsed = new Date(String(clientTs));
+    const age = Date.now() - parsed.getTime();
+    if (!Number.isNaN(parsed.getTime()) && age > -5 * 60 * 1000 && age < 90 * 24 * 60 * 60 * 1000) {
+      when = parsed;
+    }
+  }
+  return when
     .toLocaleString("en-US", { timeZone: "Asia/Manila", hour12: false })
     .replace(",", "");
 }
@@ -78,7 +88,7 @@ function sanitizeComponentOverrides(rawJson) {
 
 export async function handleRecordPost(type, formData, env) {
   await ensureSchema(env);
-  const cleanDate = getManilaTimestamp();
+  const cleanDate = getManilaTimestamp(formData.get("client_ts"));
 
   if (type === "maintenance") {
     const costValue = parseOptionalCost(formData.get("cost"));
