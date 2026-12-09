@@ -85,8 +85,8 @@
     .drum.last .strip span { text-shadow: none; }
     .hero-sub { font-size: 12px; opacity: 0.75; margin-top: 6px; white-space: nowrap; }
     .stat { min-width: 0; }
-    .stat .hero-label { font-size: 10px; display: block; }
-    .stat b { display: block; font-size: 20px; font-weight: 700; margin-top: 1px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat .hero-label { font-size: 11px; display: block; }
+    .stat b { display: block; font-size: clamp(18px, 5.4vw, 24px); font-weight: 700; margin-top: 1px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .telltales { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); align-items: center; }
     .tell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 36px; font-size: 8px; font-weight: 800; letter-spacing: 0.08em; }
     .tell svg { width: 24px; height: 24px; padding: 4px; border-radius: 8px; background: rgba(0,0,0,0.45); border: 1px solid currentColor; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -95,7 +95,7 @@
     .tell.red svg { animation: tell-blink 1.4s ease-in-out infinite; }
     @keyframes tell-blink { 50% { opacity: 0.45; } }
     .telltales-ok { font-size: 11px; opacity: 0.55; }
-    @media (max-width: 380px) { .odo { font-size: 10.5vw; } }
+    @media (max-width: 380px) { .odo { font-size: 10.5vw; } .stat b { font-size: 5.1vw; } }
 
     /* Section header + chips */
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 4px 0; flex-wrap: wrap; }
