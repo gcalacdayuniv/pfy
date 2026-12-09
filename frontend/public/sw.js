@@ -1,4 +1,4 @@
-const VERSION = "moto-v2";
+const VERSION = "moto-v3";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
@@ -21,6 +21,12 @@ self.addEventListener("activate", event => {
   );
 });
 
+function fetchWithTimeout(request, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
 async function withCacheFlag(response) {
   const headers = new Headers(response.headers);
   headers.set("X-From-Cache", "1");
@@ -30,7 +36,7 @@ async function withCacheFlag(response) {
 async function networkFirstApi(request) {
   const cache = await caches.open(DATA_CACHE);
   try {
-    const fresh = await fetch(request);
+    const fresh = await fetchWithTimeout(request, 6000);
     if (fresh.ok) cache.put("/api", fresh.clone());
     return fresh;
   } catch (err) {
@@ -45,12 +51,13 @@ async function networkFirstApi(request) {
 
 async function networkFirstPage(request) {
   const cache = await caches.open(SHELL_CACHE);
+  const cachedPage = await cache.match("/");
   try {
-    const fresh = await fetch(request);
+    const fresh = cachedPage ? await fetchWithTimeout(request, 4000) : await fetch(request);
     if (fresh.ok && !fresh.redirected) cache.put("/", fresh.clone());
     return fresh;
   } catch (err) {
-    return (await cache.match("/")) || Response.error();
+    return cachedPage || Response.error();
   }
 }
 

@@ -63,9 +63,6 @@
     .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
     .conn.offline i { background: var(--warn); }
 
-    .offline-banner { background: rgba(245,158,11,0.14); color: #b45309; border: 1px solid rgba(245,158,11,0.35); border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-    @media (prefers-color-scheme: dark) { .offline-banner { color: #fbbf24; } }
-    .offline-banner[hidden] { display: none; }
 
     /* Hero */
     .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 14px 16px; color: #fff; background: radial-gradient(120% 120% at 50% 0%, #1c2433 0%, #0b101b 58%, #05070d 100%); border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.08); isolation: isolate; cursor: pointer; transition: transform 0.15s; }
@@ -230,8 +227,6 @@
         </button>
       </div>
     </div>
-
-    <div id="offlineBanner" class="offline-banner" hidden>Offline — showing your last saved data. Changes you save are kept on this device and upload when you reconnect.</div>
 
     <section class="hero" onclick="openFuelModal()" role="button" tabindex="0" aria-label="Log fuel" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFuelModal();}">
       <div class="hero-top">
@@ -525,6 +520,43 @@
   </div>
 
   <script>
+    // ---- Network state (offline-first) ----
+    let netOnline = navigator.onLine;
+
+    function fetchT(url, opts = {}, ms = 6000) {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), ms);
+      return fetch(url, { ...opts, signal: c.signal }).finally(() => clearTimeout(t));
+    }
+
+    function updateConnText() {
+      document.getElementById("connChip").classList.toggle("offline", !netOnline);
+      document.getElementById("connText").innerText = netOnline ? "Online" : "Offline";
+    }
+
+    function setNet(v) {
+      const changed = netOnline !== v;
+      netOnline = v;
+      updateConnText();
+      if (changed && v) {
+        flushQueue().then(n => { if (!n) loadDashboardData(true); });
+      }
+    }
+
+    async function probe() {
+      try {
+        await fetchT("/manifest.webmanifest?vcheck=" + Date.now(), { method: "HEAD", cache: "no-store" }, 4000);
+        setNet(true);
+        if (loadQueue().length) flushQueue();
+      } catch (e) {
+        setNet(false);
+      }
+    }
+
+    window.addEventListener("online", probe);
+    window.addEventListener("offline", () => setNet(false));
+    setInterval(() => { if (!netOnline || loadQueue().length) probe(); }, 15000);
+
     // ---- PWA: service worker + install ----
     // ---- Auto-update: reload when a new version is deployed ----
     let swReg = null;
@@ -558,11 +590,11 @@
 
     async function checkForUpdate() {
       if (reloading) return "updating";
-      if (!navigator.onLine) return "offline";
+      if (!netOnline) return "offline";
       lastUpdateCheck = Date.now();
       try {
         if (swReg) await swReg.update();
-        const res = await fetch("/?vcheck=" + Date.now(), { cache: "no-store" });
+        const res = await fetchT("/?vcheck=" + Date.now(), { cache: "no-store" }, 6000);
         if (!res.ok) return "error";
         const h = hashStr(await res.text());
         if (baselinePage === null) { baselinePage = h; return "latest"; }
@@ -573,9 +605,9 @@
 
     async function manualVersionCheck() {
       const label = document.getElementById("connText");
-      const prev = label.innerText;
-      await flushQueue();
       label.innerText = "Checking…";
+      await probe();
+      await flushQueue();
       const result = await checkForUpdate();
       updateConnText();
       if (result === "latest") showToast("You're on the latest version ✓");
@@ -626,15 +658,6 @@
       });
     }
 
-    function setConnection(online, fromCache) {
-      const chip = document.getElementById("connChip");
-      chip.classList.toggle("offline", !online);
-      updateConnText();
-      document.getElementById("offlineBanner").hidden = online && !fromCache;
-    }
-    let showingCached = false;
-    window.addEventListener("online", () => { setConnection(true, false); flushQueue().then(n => { if (!n) loadDashboardData(); }); });
-    window.addEventListener("offline", () => setConnection(false, showingCached));
 
     // ---- App ----
     const WEB_APP_URL = "/api";
@@ -691,7 +714,11 @@
       maintenance: { ...DEFAULT_FINANCE_CONFIG.maintenance },
       components: {}
     };
+    const PIN_CACHE_KEY = "motoAppPinCache";
+    const LAST_API_KEY = "motoLastApi";
     let appPin = "1234";
+    try { appPin = localStorage.getItem(PIN_CACHE_KEY) || appPin; } catch (e) {}
+    let lastApiData = null;
     let lastLoadedAt = 0;
     let renderedCards = [];
     let currentFilter = "all";
@@ -1039,19 +1066,9 @@
       return ok;
     }
 
-    function updateConnText() {
-      const n = loadQueue().length;
-      const online = navigator.onLine;
-      const label = document.getElementById("connText");
-      if (flushing) label.innerText = "Syncing…";
-      else if (online) label.innerText = n ? `${n} pending` : "Online";
-      else label.innerText = n ? `Offline · ${n}` : "Offline";
-    }
-
     async function flushQueue() {
-      if (flushing || !navigator.onLine || loadQueue().length === 0) return 0;
+      if (flushing || loadQueue().length === 0) return 0;
       flushing = true;
-      updateConnText();
       let sent = 0;
       try {
         let q;
@@ -1059,24 +1076,59 @@
           const item = q[0];
           let res;
           try {
-            res = await fetch(WEB_APP_URL, { method: "POST", body: new URLSearchParams(item.body) });
-          } catch (e) { break; }
+            res = await fetchT(WEB_APP_URL, { method: "POST", body: new URLSearchParams(item.body) }, 10000);
+          } catch (e) { setNet(false); break; }
+          setNet(true);
           let parsed = {};
           try { parsed = JSON.parse(await res.text()); } catch (e) {}
-          if (res.status >= 500) break;
+          if (res.status >= 500) {
+            item.tries = (item.tries || 0) + 1;
+            if (item.tries < 5) { storeQueue(loadQueue().map(i => i.id === item.id ? item : i)); break; }
+          }
           storeQueue(loadQueue().filter(i => i.id !== item.id));
           if (!res.ok || parsed.error) showToast("A saved change was rejected: " + (parsed.error || "HTTP " + res.status), true);
           else sent++;
         }
       } finally {
         flushing = false;
-        updateConnText();
       }
-      if (sent > 0) {
-        showToast(`Uploaded ${sent} saved change${sent > 1 ? "s" : ""} ✓`);
-        loadDashboardData();
-      }
+      if (sent > 0) loadDashboardData(true);
       return sent;
+    }
+
+    function withQueue(data) {
+      const q = loadQueue();
+      if (!q.length) return data;
+      const d = JSON.parse(JSON.stringify(data));
+      d.fuel = d.fuel || [];
+      d.maintenance = d.maintenance || [];
+      d.config = d.config || [];
+      d.settings = d.settings || [];
+      q.forEach(item => {
+        const p = new URLSearchParams(item.body);
+        const ts = p.get("client_ts") || new Date().toISOString();
+        const mo = p.get("mo") ? Number(p.get("mo")) : null;
+        if (item.type === "fuel") {
+          const odo = p.get("odometer");
+          d.fuel.unshift({ Date: ts, Odometer: odo ? Number(odo) : null, Liters: Number(p.get("liters")), IsFullTank: odo ? 1 : 0, Cost: p.get("cost") || null });
+        } else if (item.type === "maintenance") {
+          d.maintenance.push({ Date: ts, Component: p.get("component"), Action: p.get("action"), Remarks: p.get("remarks"), Odometer: Number(p.get("odometer")), Cost: p.get("cost") || null });
+        } else if (item.type === "config_add") {
+          if (!d.config.some(c => c.Component === p.get("component"))) d.config.push({ Component: p.get("component"), KM_Interval: Number(p.get("km")), Months_Interval: mo });
+        } else if (item.type === "config_edit") {
+          const row = d.config.find(c => c.Component === p.get("component"));
+          if (row) { row.KM_Interval = Number(p.get("km")); row.Months_Interval = mo; }
+          if (p.has("ind_icon")) {
+            let row2 = d.settings.find(x => x.Setting === "INDICATOR_CONFIG");
+            if (!row2) { row2 = { Setting: "INDICATOR_CONFIG", Value: "{}" }; d.settings.push(row2); }
+            let cfg = {};
+            try { cfg = JSON.parse(row2.Value) || {}; } catch (e) {}
+            cfg[p.get("component")] = { enabled: p.get("ind_enabled") !== "0", label: (p.get("ind_label") || "").toUpperCase().slice(0, 5), icon: p.get("ind_icon") };
+            row2.Value = JSON.stringify(cfg);
+          }
+        }
+      });
+      return d;
     }
 
     function handleFormSubmit(formId, typeStr, btnId, statusId) {
@@ -1121,45 +1173,39 @@
           form.reset();
           status.innerText = "";
         };
-        const queueIt = () => {
-          if (!QUEUEABLE.has(typeStr)) return false;
-          if (!enqueueSave(typeStr, data)) return false;
-          done("Saved offline — will upload when you're back online");
-          return true;
-        };
-
-        if (!navigator.onLine) {
-          if (queueIt()) return;
+        const fail = (msg) => {
           status.style.color = "#ef4444";
-          status.innerText = QUEUEABLE.has(typeStr) ? "Couldn't store this change on the device." : "This needs a connection. Reconnect and try again.";
+          status.innerText = msg;
           showToast("Save failed", true);
           btn.disabled = false;
           btn.innerText = originalLabel;
+        };
+
+        if (QUEUEABLE.has(typeStr)) {
+          // Offline-first: store on the device, show it immediately, upload in the background.
+          if (!enqueueSave(typeStr, data)) { fail("Couldn't store this change on the device."); return; }
+          done("Saved ✓");
+          if (lastApiData) renderDashboard(withQueue(lastApiData));
+          flushQueue();
           return;
         }
 
-        fetch(WEB_APP_URL, { method: "POST", body: data })
+        // PIN change needs the server.
+        fetchT(WEB_APP_URL, { method: "POST", body: data }, 10000)
           .then(async res => {
             const text = await res.text();
             let parsed = {};
             try { parsed = JSON.parse(text); } catch {}
-            if (!res.ok || parsed.error) {
-              throw new Error(parsed.error || `HTTP ${res.status}`);
-            }
-            if (typeStr === "change_pin") {
-              appPin = form.querySelector('input[name="new_pin"]').value;
-              setValidPin(appPin);
-            }
+            if (!res.ok || parsed.error) throw new Error(parsed.error || `HTTP ${res.status}`);
+            appPin = form.querySelector('input[name="new_pin"]').value;
+            setValidPin(appPin);
+            try { localStorage.setItem(PIN_CACHE_KEY, appPin); } catch (e) {}
             done("Saved ✓");
-            loadDashboardData();
+            loadDashboardData(true);
           })
           .catch(err => {
-            if (err instanceof TypeError && queueIt()) return;
-            status.style.color = "#ef4444";
-            status.innerText = `Error: ${err.message}`;
-            showToast("Save failed", true);
-            btn.disabled = false;
-            btn.innerText = originalLabel;
+            if (err instanceof TypeError || err.name === "AbortError") { setNet(false); fail("Changing the PIN needs a connection."); }
+            else fail(`Error: ${err.message}`);
           });
       });
     }
@@ -1332,37 +1378,11 @@
       return `<div class="meter"><div class="meter-row"><span>${name}</span><b>${remainingText}</b></div><div class="bar"><i style="width:${Math.max(0, Math.min(pct, 100))}%;background:${color}"></i></div></div>`;
     }
 
-    function loadDashboardData() {
+    function renderDashboard(data) {
       const container = document.getElementById("logsContainer");
-      container.className = "logs-grid";
-      container.innerHTML = `
-        <div class="skeleton-card"><div class="skeleton skel-ring"></div><div style="flex:1"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div></div>
-        <div class="skeleton-card"><div class="skeleton skel-ring"></div><div style="flex:1"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div></div>
-      `;
-
-      fetch(WEB_APP_URL)
-        .then(async res => {
-          const fromCache = res.headers.get("X-From-Cache") === "1";
-          const text = await res.text();
-          let data;
-          try {
-            data = JSON.parse(text);
-          } catch {
-            throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
-          }
-          if (!res.ok || data.error) {
-            throw new Error(data.error || `HTTP ${res.status}`);
-          }
-          return { data, fromCache };
-        })
-        .then(({ data, fromCache }) => {
-          lastLoadedAt = Date.now();
-          showingCached = fromCache;
-          setConnection(navigator.onLine && !fromCache, fromCache);
-
           if (data.settings) {
             const pinObj = data.settings.find(s => s.Setting === "PIN");
-            if (pinObj) appPin = pinObj.Value.toString();
+            if (pinObj) { appPin = pinObj.Value.toString(); try { localStorage.setItem(PIN_CACHE_KEY, appPin); } catch (e) {} }
 
             const indObj = data.settings.find(s => s.Setting === "INDICATOR_CONFIG");
             indicatorConfig = {};
@@ -1519,26 +1539,62 @@
           renderedCards = cards;
           updateHeroStatus(cards);
           renderCards();
+    }
+
+    function loadDashboardData(silent) {
+      const container = document.getElementById("logsContainer");
+      if (!silent || !lastApiData) {
+        container.className = "logs-grid";
+        container.innerHTML = `
+          <div class="skeleton-card"><div class="skeleton skel-ring"></div><div style="flex:1"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div></div>
+          <div class="skeleton-card"><div class="skeleton skel-ring"></div><div style="flex:1"><div class="skeleton skel-title"></div><div class="skeleton skel-text"></div><div class="skeleton skel-text"></div></div></div>
+        `;
+      }
+
+      fetchT(WEB_APP_URL, {}, 8000)
+        .then(async res => {
+          const fromCache = res.headers.get("X-From-Cache") === "1";
+          const text = await res.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch {
+            throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+          }
+          if (!res.ok || data.error) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          return { data, fromCache };
+        })
+        .then(({ data, fromCache }) => {
+          lastLoadedAt = Date.now();
+          setNet(!fromCache);
+          lastApiData = data;
+          try { localStorage.setItem(LAST_API_KEY, JSON.stringify(data)); } catch (e) {}
+          renderDashboard(withQueue(data));
         })
         .catch(err => {
-          if (!navigator.onLine) setConnection(false, false);
+          if (err instanceof TypeError || err.name === "AbortError") setNet(false);
+          if (!lastApiData) {
+            try { lastApiData = JSON.parse(localStorage.getItem(LAST_API_KEY)); } catch (e) { lastApiData = null; }
+          }
+          if (lastApiData) { renderDashboard(withQueue(lastApiData)); return; }
           container.className = "logs-grid";
-          container.innerHTML = `<div class="state-box error">Error loading data: ${esc(err.message)}<br/><button type="button" onclick="loadDashboardData()">Retry</button></div>`;
+          container.innerHTML = `<div class="state-box error">Can't load data yet: ${esc(err.message)}<br/><button type="button" onclick="loadDashboardData()">Retry</button></div>`;
         });
     }
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && lastLoadedAt && Date.now() - lastLoadedAt > 60000) {
         const anyOpen = [...document.querySelectorAll(".modal-overlay")].some(m => m.style.display === "flex");
-        if (!anyOpen) loadDashboardData();
+        if (!anyOpen) loadDashboardData(true);
       }
     });
 
-    if (!navigator.onLine) setConnection(false, false);
     updateConnText();
-    flushQueue().then(n => { if (!n) loadDashboardData(); });
-    setInterval(() => { flushQueue(); }, 60000);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") flushQueue(); });
+    loadDashboardData();
+    flushQueue();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") probe(); });
     if (new URLSearchParams(location.search).get("action") === "fuel") {
       setTimeout(openFuelModal, 300);
     }
