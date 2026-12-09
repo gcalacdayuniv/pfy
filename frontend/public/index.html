@@ -58,7 +58,8 @@
     .icon-btn { width: 36px; height: 36px; min-height: 36px; padding: 0; margin: 0; border-radius: 50%; background: var(--card); color: var(--text); box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; }
     .icon-btn:hover { background: var(--card); filter: none; color: var(--primary); }
     .icon-btn svg { width: 20px; height: 20px; }
-    .conn { font-size: 12px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+    .conn { font-size: 12px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; min-height: 36px; width: auto; margin: 0; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+    .conn:hover { background: var(--card); filter: none; }
     .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
     .conn.offline i { background: var(--warn); }
 
@@ -75,8 +76,8 @@
     .hero-left { display: contents; }
     .hero-labelrow { grid-column: 1; grid-row: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; width: 0; min-width: 100%; }
     .hero-labelrow .hero-label { flex: none; }
-    .hero-right { grid-column: 2; grid-row: 2; align-self: center; margin-bottom: 8px; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; text-align: right; }
-    .odo { --dh: 1.4em; grid-column: 1; grid-row: 2; justify-self: start; display: inline-flex; gap: 2px; padding: 5px; border-radius: 12px; font-family: var(--mono); font-size: clamp(24px, 12vw, 50px); font-weight: 700; background: linear-gradient(180deg, #3b4252, #0c0f16 40%, #262c3a); box-shadow: 0 0 0 1px #6b7486, 0 0 0 3px #0a0c12, 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(0,0,0,0.9); }
+    .hero-right { grid-column: 2; grid-row: 2; align-self: stretch; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; align-items: flex-end; text-align: right; }
+    .odo { --dh: 1.6em; grid-column: 1; grid-row: 2; justify-self: start; display: inline-flex; gap: 2px; padding: 5px; border-radius: 12px; font-family: var(--mono); font-size: clamp(24px, 12vw, 50px); font-weight: 700; background: linear-gradient(180deg, #3b4252, #0c0f16 40%, #262c3a); box-shadow: 0 0 0 1px #6b7486, 0 0 0 3px #0a0c12, 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(0,0,0,0.9); }
     .drum { position: relative; width: 0.78em; height: var(--dh); overflow: hidden; border-radius: 5px; background: #07080b; color: #f4f4f5; }
     .drum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.05) 32%, rgba(255,255,255,0.07) 50%, rgba(0,0,0,0.05) 68%, rgba(0,0,0,0.92) 100%); pointer-events: none; }
     .strip { display: block; transform: translateY(calc(var(--d, 0) * var(--dh) * -1)); transition: transform 1.2s cubic-bezier(.15,.8,.2,1); will-change: transform; }
@@ -87,6 +88,7 @@
     .hero-sub { font-size: 12px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .stat { min-width: 0; }
     .stat .hero-label { font-size: 11px; display: block; }
+    .hero-right .stat:last-child b { transform: translateY(4px); }
     .stat b { display: block; font-size: clamp(18px, 5.4vw, 24px); font-weight: 700; margin-top: 1px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .telltales { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); align-items: center; }
     .tell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 36px; font-size: 8px; font-weight: 800; letter-spacing: 0.08em; }
@@ -100,15 +102,12 @@
 
     /* Section header + chips */
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 4px 0; flex-wrap: wrap; }
-    .section-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
-    .toolbar { margin-bottom: 8px; }
-    .search { position: relative; }
-    .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
-    .search input { padding-left: 40px; border-radius: 999px; min-height: 42px; box-shadow: var(--shadow); }
-    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px 2px; margin: 0 -2px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { flex: none; }
-    .chip .n { opacity: 0.65; margin-left: 4px; font-variant-numeric: tabular-nums; }
+    .section-head h2 { margin: 0; font-size: 15px; letter-spacing: -0.01em; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
+    .search { position: relative; flex: 1; min-width: 0; }
+    .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+    .search input { padding: 6px 12px 6px 34px; border-radius: 999px; min-height: 36px; box-shadow: var(--shadow); }
+    .filter-select { flex: none; width: 132px; min-height: 36px; padding: 6px 10px; border-radius: 999px; font-weight: 600; box-shadow: var(--shadow); text-overflow: ellipsis; }
     .linkbtn { width: auto; margin: 0; min-height: 34px; padding: 6px 10px; font-size: 13px; font-weight: 700; background: transparent; color: var(--primary); border-radius: 10px; }
     .linkbtn:hover { background: var(--primary-soft); filter: none; }
     .group { margin-bottom: 4px; }
@@ -119,10 +118,6 @@
     .group .chev { margin-left: auto; width: 18px; height: 18px; color: var(--muted); transition: transform 0.2s; }
     .group[open] > summary .chev { transform: rotate(90deg); }
     .group-body { margin-top: 0; }
-    .chip { width: auto; margin: 0; min-height: 32px; padding: 5px 12px; font-size: 13px; font-weight: 600; border-radius: 999px; background: var(--card); color: var(--muted); box-shadow: var(--shadow); border: 1px solid transparent; }
-    .chip:hover { background: var(--card); color: var(--text); }
-    .chip.active { background: var(--primary); color: #fff; }
-    .chip.active:hover { background: var(--primary); color: #fff; }
 
 
     /* Cards */
@@ -229,7 +224,7 @@
     <div class="topbar">
       <div class="brand"><img src="/icon.svg" alt="" />Moto Tracker</div>
       <div class="top-actions">
-        <span class="conn" id="connChip"><i></i><span id="connText">Online</span></span>
+        <button type="button" class="conn" id="connChip" onclick="manualVersionCheck()" aria-label="Check for updates"><i></i><span id="connText">Online</span></button>
         <button type="button" class="icon-btn" onclick="openMenuModal()" aria-label="Open menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
@@ -261,8 +256,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="searchInput" type="search" placeholder="Search components" autocomplete="off" aria-label="Search components" oninput="setSearch(this.value)"/>
       </div>
+      <select id="statusSelect" class="filter-select" aria-label="Filter by status" onchange="setFilter(this.value)"></select>
     </div>
-    <div class="chips" id="statusChips" role="group" aria-label="Filter by status"></div>
     <div id="logsContainer" class="logs-grid"></div>
   </main>
 
@@ -562,16 +557,29 @@
     }
 
     async function checkForUpdate() {
-      if (reloading || !navigator.onLine) return;
+      if (reloading) return "updating";
+      if (!navigator.onLine) return "offline";
       lastUpdateCheck = Date.now();
       try {
         if (swReg) await swReg.update();
         const res = await fetch("/?vcheck=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) return "error";
         const h = hashStr(await res.text());
-        if (baselinePage === null) baselinePage = h;
-        else if (h !== baselinePage) applyUpdate();
-      } catch (e) {}
+        if (baselinePage === null) { baselinePage = h; return "latest"; }
+        if (h !== baselinePage) { applyUpdate(); return "updated"; }
+        return "latest";
+      } catch (e) { return "error"; }
+    }
+
+    async function manualVersionCheck() {
+      const label = document.getElementById("connText");
+      const prev = label.innerText;
+      label.innerText = "Checking…";
+      const result = await checkForUpdate();
+      label.innerText = prev;
+      if (result === "latest") showToast("You're on the latest version ✓");
+      else if (result === "offline") showToast("Offline — can't check for updates", true);
+      else if (result === "error") showToast("Couldn't check for updates", true);
     }
 
     if ("serviceWorker" in navigator) {
@@ -689,7 +697,7 @@
     const PIN_KEY = "motoAppSavedPin";
     const FILTER_KEY = "motoAppFilter";
     const GROUPS = [
-      { key: "urgent", label: "Overdue / Replace", color: "#b91c1c" },
+      { key: "urgent", label: "Overdue / Replace", short: "Urgent", color: "#b91c1c" },
       { key: "neardue", label: "Near due", color: "#ef4444" },
       { key: "warning", label: "Warning", color: "#f59e0b" },
       { key: "good", label: "Good", color: "#10b981" },
@@ -1148,18 +1156,17 @@
 
       if (currentFilter !== "all" && byGroup[currentFilter].length === 0) currentFilter = "all";
 
-      const chips = document.getElementById("statusChips");
-      chips.innerHTML = "";
-      const addChip = (key, label, n) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip" + (currentFilter === key ? " active" : "");
-        b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
-        b.onclick = () => setFilter(key);
-        chips.appendChild(b);
+      const sel = document.getElementById("statusSelect");
+      sel.innerHTML = "";
+      const addOpt = (key, label, n) => {
+        const o = document.createElement("option");
+        o.value = key;
+        o.textContent = `${label} (${n})`;
+        sel.appendChild(o);
       };
-      addChip("all", "All", matches.length);
-      GROUPS.forEach(g => { if (byGroup[g.key].length > 0) addChip(g.key, g.label, byGroup[g.key].length); });
+      addOpt("all", "All", matches.length);
+      GROUPS.forEach(g => { if (byGroup[g.key].length > 0) addOpt(g.key, g.short || g.label, byGroup[g.key].length); });
+      sel.value = currentFilter;
 
       container.className = "groups";
       container.innerHTML = "";
