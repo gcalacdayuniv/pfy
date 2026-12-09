@@ -73,7 +73,8 @@
     .hero-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; opacity: 0.7; }
     .hero-top { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: start; }
     .hero-left { display: contents; }
-    .hero-left .hero-label { grid-column: 1; grid-row: 1; margin-bottom: 6px; }
+    .hero-labelrow { grid-column: 1; grid-row: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; width: 0; min-width: 100%; }
+    .hero-labelrow .hero-label { flex: none; }
     .hero-right { grid-column: 2; grid-row: 2; align-self: center; margin-bottom: 8px; min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; text-align: right; }
     .odo { --dh: 1.4em; grid-column: 1; grid-row: 2; justify-self: start; display: inline-flex; gap: 2px; padding: 5px; border-radius: 12px; font-family: var(--mono); font-size: clamp(24px, 12vw, 50px); font-weight: 700; background: linear-gradient(180deg, #3b4252, #0c0f16 40%, #262c3a); box-shadow: 0 0 0 1px #6b7486, 0 0 0 3px #0a0c12, 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(0,0,0,0.9); }
     .drum { position: relative; width: 0.78em; height: var(--dh); overflow: hidden; border-radius: 5px; background: #07080b; color: #f4f4f5; }
@@ -83,7 +84,7 @@
     .drum.last { background: #f4f4f5; color: #0b0d12; }
     .drum.last::after { background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 68%, rgba(0,0,0,0.5) 100%); }
     .drum.last .strip span { text-shadow: none; }
-    .hero-sub { grid-column: 1; grid-row: 3; font-size: 12px; opacity: 0.75; margin-top: 6px; white-space: nowrap; }
+    .hero-sub { font-size: 12px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .stat { min-width: 0; }
     .stat .hero-label { font-size: 11px; display: block; }
     .stat b { display: block; font-size: clamp(18px, 5.4vw, 24px); font-weight: 700; margin-top: 1px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -240,9 +241,8 @@
     <section class="hero" onclick="openFuelModal()" role="button" tabindex="0" aria-label="Log fuel" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFuelModal();}">
       <div class="hero-top">
         <div class="hero-left">
-          <div class="hero-label">Odometer · KM</div>
+          <div class="hero-labelrow"><span class="hero-label">Odometer · KM</span><span class="hero-sub">Last full tank · <span id="lastFullDate">--</span></span></div>
           <div class="odo" id="odoDrums" role="img" aria-label="Odometer"></div>
-          <div class="hero-sub">Last full tank · <span id="lastFullDate">--</span></div>
         </div>
         <div class="hero-right">
           <div class="stat"><span class="hero-label">Avg km/L</span><b id="avgCons">--</b></div>
