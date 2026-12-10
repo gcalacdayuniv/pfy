@@ -189,6 +189,18 @@
       .modal-content { border-radius: 24px; padding-bottom: 22px; }
       .modal-content::before { display: none; }
     }
+    .side-overlay { align-items: stretch; justify-content: flex-end; }
+    .side-menu { background: var(--bg); color: var(--text); width: 100%; height: 100%; display: flex; flex-direction: column; padding: calc(14px + var(--safe-top)) 16px calc(20px + var(--safe-bottom)) 16px; overflow-y: auto; animation: side-in 0.26s cubic-bezier(.2,.8,.2,1); box-shadow: var(--shadow-lg); }
+    @keyframes side-in { from { transform: translateX(100%); } to { transform: none; } }
+    .side-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .side-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .side-head .close-modal { position: static; float: none; margin: 0; }
+    .side-list { display: flex; flex-direction: column; gap: 10px; }
+    .menu-item { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0; padding: 0 16px; min-height: 56px; border-radius: 16px; background: var(--card); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 16px; font-weight: 600; text-align: left; }
+    .menu-item:hover { background: var(--card); filter: none; color: var(--primary); }
+    .menu-item span { flex: 1; }
+    .menu-item .chev { color: var(--muted); }
+    @media (min-width: 600px) { .side-menu { max-width: 400px; } }
     .close-modal { position: sticky; top: 0; float: right; z-index: 5; width: 36px; height: 36px; margin: -6px -6px 0 0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 24px; color: var(--muted); line-height: 1; border-radius: 50%; background: var(--surface); border: none; padding: 0; min-height: 36px; }
     .close-modal:hover { background: var(--track); }
     .modal-content h2 { margin: 0 0 6px 0; font-size: 21px; letter-spacing: -0.02em; }
@@ -272,19 +284,22 @@
     <div id="logsContainer" class="logs-grid"></div>
   </main>
 
-  <!-- MENU MODAL -->
-  <div class="modal-overlay" id="menuModal">
-    <div class="modal-content">
-      <button type="button" class="close-modal" onclick='closeModal("menuModal")' aria-label="Close">&times;</button>
-      <h2>Menu</h2>
-      <div class="btn-container">
-        <button onclick="openAddCompModal()">Add New Component</button>
-        <button onclick="openFinanceSettingsModal()" class="secondary">Finance API Settings</button>
-        <button onclick="openChangePinModal()" class="secondary">Change PIN</button>
-        <button type="button" id="installBtn" class="secondary" style="display:none" onclick="installApp()">Install App</button>
+  <!-- MENU MODAL (side menu) -->
+  <div class="modal-overlay side-overlay" id="menuModal">
+    <aside class="side-menu" role="dialog" aria-label="Menu">
+      <div class="side-head">
+        <h2>Menu</h2>
+        <button type="button" class="close-modal" onclick='closeModal("menuModal")' aria-label="Close">&times;</button>
+      </div>
+      <div class="side-list">
+        <button type="button" class="menu-item" onclick="menuGo(openAddCompModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add New Component</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="menu-item" onclick="copyComponentList()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy component list</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="menu-item" onclick="menuGo(openFinanceSettingsModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Finance API Settings</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="menu-item" onclick="menuGo(openChangePinModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Change PIN</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" id="installBtn" class="menu-item" style="display:none" onclick="installApp()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Install App</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <div id="iosHint" class="hint" style="display:none">To install: tap the Share button, then “Add to Home Screen”.</div>
       </div>
-    </div>
+    </aside>
   </div>
 
   <!-- FINANCE API SETTINGS MODAL -->
@@ -685,7 +700,7 @@
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
       deferredInstall = e;
-      if (!isStandalone) document.getElementById("installBtn").style.display = "block";
+      if (!isStandalone) document.getElementById("installBtn").style.display = "flex";
     });
     window.addEventListener("appinstalled", () => {
       deferredInstall = null;
@@ -994,6 +1009,31 @@
         const visible = el && el.offsetParent !== null;
         if (visible && window.matchMedia("(min-width: 600px)").matches) el.focus();
       }, 50);
+    }
+
+    function menuGo(fn) { document.getElementById("menuModal").style.display = "none"; fn(); }
+
+    function copyComponentList() {
+      const label = { overdue: "Overdue", replacement: "For replacement", neardue: "Near due", warning: "Warning", good: "Good", nodata: "No data" };
+      const cls = {}; renderedCards.forEach(c => { cls[c.name] = c.cls; });
+      const names = Object.keys(dynamicConfig);
+      const lines = names.map((n, i) => {
+        const c = dynamicConfig[n];
+        const iv = [c.km ? "every " + c.km.toLocaleString() + " km" : null, c.mo ? c.mo + " mo" : null].filter(Boolean).join(" / ") || "no interval";
+        const recs = globalMaintenanceData.filter(r => r.Component === n).sort((a, b) => new Date(b.Date) - new Date(a.Date));
+        const r = recs[0];
+        const last = r ? r.Action + " @ " + Number(r.Odometer).toLocaleString() + " km (" + new Date(r.Date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + ")" : "no records";
+        return (i + 1) + ". " + n + " — " + iv + " — last: " + last + " — " + (label[cls[n]] || "No data");
+      });
+      const text = "Moto Tracker components (" + names.length + ")\n" + lines.join("\n");
+      const done = () => { document.getElementById("menuModal").style.display = "none"; showToast("Copied " + names.length + " components ✓"); };
+      const fallback = () => {
+        const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(t); t.select();
+        let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+        t.remove(); ok ? done() : showToast("Copy failed", true);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
     }
 
     function openMenuModal() { document.getElementById("menuModal").style.display = "flex"; }
