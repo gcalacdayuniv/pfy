@@ -201,6 +201,13 @@
     .menu-item span { flex: 1; }
     .menu-item .chev { color: var(--muted); }
     @media (min-width: 600px) { .side-menu { max-width: 400px; } }
+    .h-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .h-row .h-main { flex: 1; min-width: 0; }
+    .h-row b { display: block; font-size: 14px; }
+    .h-row small { color: var(--muted); font-size: 12px; }
+    .h-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface); color: var(--muted); white-space: nowrap; }
+    .h-tag.diff { background: rgba(234,88,12,.14); color: #ea580c; }
+    .h-add { width: auto; min-height: 34px; margin: 0; padding: 0 14px; font-size: 13px; border-radius: 999px; }
     .close-modal { position: sticky; top: 0; float: right; z-index: 5; width: 36px; height: 36px; margin: -6px -6px 0 0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 24px; color: var(--muted); line-height: 1; border-radius: 50%; background: var(--surface); border: none; padding: 0; min-height: 36px; }
     .close-modal:hover { background: var(--track); }
     .modal-content h2 { margin: 0 0 6px 0; font-size: 21px; letter-spacing: -0.02em; }
@@ -294,6 +301,7 @@
       <div class="side-list">
         <button type="button" class="menu-item" onclick="menuGo(openAddCompModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add New Component</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="copyComponentList()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy component list</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="menu-item" onclick="menuGo(openHondaModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Honda service schedule</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="menuGo(openFinanceSettingsModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Finance API Settings</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="menuGo(openChangePinModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Change PIN</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" id="installBtn" class="menu-item" style="display:none" onclick="installApp()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Install App</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -444,6 +452,19 @@
         <div class="btn-container"><button type="submit" id="submitAddCompBtn">Save Component</button></div>
       </form>
       <div id="addCompStatus" style="text-align: center; margin-top: 15px; font-size: 14px;"></div>
+    </div>
+  </div>
+
+  <!-- HONDA SCHEDULE MODAL -->
+  <div class="modal-overlay" id="hondaModal">
+    <div class="modal-content">
+      <button type="button" class="close-modal" onclick='closeModal("hondaModal")' aria-label="Close">&times;</button>
+      <h2>Honda service schedule</h2>
+      <div class="hint" style="margin:0 0 12px 0">Click 150i owner's manual (maintenance schedule). Add the items your list is missing.</div>
+      <div id="hondaList"></div>
+      <div class="form-group pin-group"><label>PIN Code</label><input id="hondaPin" type="password" pattern="[0-9]*" inputmode="numeric" autocomplete="off"/></div>
+      <div class="btn-container"><button type="button" id="hondaAddAll" onclick="addHondaItems()">Add all missing</button></div>
+      <div id="hondaStatus" style="text-align:center;margin-top:12px;font-size:14px"></div>
     </div>
   </div>
 
@@ -1034,6 +1055,90 @@
         t.remove(); ok ? done() : showToast("Copy failed", true);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+
+    // Honda Click 150i maintenance schedule (owner's manual, pp. 64-65). km = repeat interval, mo = calendar interval.
+    const HONDA_ITEMS = [
+      { name: "Fuel Line", km: 6000, mo: 12, how: "Inspect", re: /fuel line/i },
+      { name: "Throttle Operation", km: 6000, mo: 12, how: "Inspect", re: /throttle operation/i },
+      { name: "Air Cleaner", km: 18000, mo: null, how: "Replace", re: /air (filter|cleaner)/i },
+      { name: "Crankcase Breather", km: 6000, mo: null, how: "Clean", re: /crankcase/i },
+      { name: "Spark Plug", km: 12000, mo: null, how: "Replace (inspect every 6,000)", re: /spark plug/i },
+      { name: "Valve Clearance", km: 6000, mo: null, how: "Inspect", re: /valve/i },
+      { name: "Engine Oil", km: 6000, mo: 12, how: "Replace", re: /^engine oil$/i },
+      { name: "Engine Oil Strainer Screen", km: 12000, mo: null, how: "Clean", re: /strainer/i },
+      { name: "Engine Idle Speed", km: 6000, mo: 12, how: "Inspect", re: /idle|rpm/i },
+      { name: "Radiator Coolant", km: 12000, mo: 36, how: "Inspect every 12,000; replace every 3 years", re: /coolant/i },
+      { name: "Cooling System", km: 12000, mo: null, how: "Inspect", re: /cooling system/i },
+      { name: "Drive Belt", km: 24000, mo: null, how: "Inspect 12,000; replace 24,000", re: /drive belt/i },
+      { name: "Final Drive Oil", km: 12000, mo: 24, how: "Replace every 2 years", re: /final drive/i },
+      { name: "Battery", km: 6000, mo: 12, how: "Inspect", re: /^battery$/i },
+      { name: "Brake Fluid", km: 6000, mo: 24, how: "Inspect; replace every 2 years", re: /brake fluid/i },
+      { name: "Brake Shoes/Pads Wear", km: 6000, mo: null, how: "Inspect", re: /brake shoes|brake pads|pads/i },
+      { name: "Brake System", km: 6000, mo: null, how: "Inspect", re: /^brake system$/i },
+      { name: "Brake Lock Operation", km: 6000, mo: null, how: "Inspect", re: /brake lock/i },
+      { name: "Headlight Aim", km: 6000, mo: 12, how: "Inspect", re: /headlight/i },
+      { name: "Clutch Shoes Wear", km: 12000, mo: null, how: "Inspect", re: /clutch/i },
+      { name: "Side Stand", km: 6000, mo: null, how: "Inspect", re: /side stand/i },
+      { name: "Suspension", km: 6000, mo: null, how: "Inspect", re: /suspension/i },
+      { name: "Nuts, Bolts, Fasteners", km: 12000, mo: 12, how: "Inspect (first check at 1,000 km)", re: /nuts|fastener/i },
+      { name: "Wheels/Tyres", km: 6000, mo: null, how: "Inspect", re: /wheel\/tyre|tyre|tire/i },
+      { name: "Steering Head Bearings", km: 12000, mo: null, how: "Inspect", re: /steering head/i }
+    ];
+
+    function hondaState() {
+      const names = Object.keys(dynamicConfig);
+      return HONDA_ITEMS.map(h => {
+        const mine = names.filter(n => h.re.test(n));
+        return { h, mine, missing: mine.length === 0 };
+      });
+    }
+
+    function fmtIv(km, mo) { return [km ? km.toLocaleString() + " km" : null, mo ? mo + " mo" : null].filter(Boolean).join(" / ") || "—"; }
+
+    function renderHonda() {
+      const st = hondaState();
+      const miss = st.filter(x => x.missing).length;
+      document.getElementById("hondaList").innerHTML = st.map(({ h, mine, missing }, i) => {
+        let tag;
+        if (missing) tag = `<button type="button" class="h-add" onclick="addHondaItems(${i})">Add</button>`;
+        else {
+          const c = dynamicConfig[mine[0]];
+          tag = c.km > h.km * 1.5 ? `<span class="h-tag diff">Yours: ${fmtIv(c.km, c.mo)}</span>` : `<span class="h-tag">In list</span>`;
+        }
+        return `<div class="h-row"><div class="h-main"><b>${esc(h.name)}</b><small>Honda: ${fmtIv(h.km, h.mo)} · ${esc(h.how)}${mine.length ? " · " + esc(mine.join(", ")) : ""}</small></div>${tag}</div>`;
+      }).join("");
+      const b = document.getElementById("hondaAddAll");
+      b.style.display = miss ? "block" : "none";
+      b.innerText = "Add all missing (" + miss + ")";
+    }
+
+    function openHondaModal() {
+      document.getElementById("hondaModal").style.display = "flex";
+      document.getElementById("hondaStatus").innerText = "";
+      updatePinUI();
+      renderHonda();
+    }
+
+    function addHondaItems(idx) {
+      const status = document.getElementById("hondaStatus");
+      const pinEl = document.getElementById("hondaPin");
+      const pin = getValidPin() || pinEl.value;
+      if (pin !== appPin) { status.style.color = "#ef4444"; status.innerText = "Incorrect PIN!"; pinEl.focus(); return; }
+      setValidPin(pin);
+      const todo = hondaState().filter((x, i) => x.missing && (idx === undefined || i === idx));
+      todo.forEach(({ h }) => {
+        const d = new URLSearchParams({ type: "config_add", component: h.name, km: String(h.km) });
+        if (h.mo) d.set("mo", String(h.mo));
+        enqueueSave("config_add", d);
+      });
+      if (!todo.length) return;
+      haptic();
+      showToast("Added " + todo.length + (todo.length > 1 ? " components ✓" : " component ✓"));
+      if (lastApiData) renderDashboard(withQueue(lastApiData));
+      flushQueue();
+      updatePinUI();
+      renderHonda();
     }
 
     function openMenuModal() { document.getElementById("menuModal").style.display = "flex"; }
