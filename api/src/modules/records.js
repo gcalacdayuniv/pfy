@@ -1,6 +1,7 @@
 import { jsonResponse } from "./cors.js";
 import { ensureSchema } from "./schema.js";
 import { saveIndicator } from "./indicators.js";
+import { switchProfile } from "./profiles.js";
 
 const ALLOWED_REGULARITY = new Set(["", "Fixed", "Regular", "Occasional", "One-time"]);
 const ALLOWED_NECESSITY = new Set(["", "Need", "Want", "Savings"]);
@@ -116,6 +117,11 @@ export async function handleRecordPost(type, formData, env) {
     )
       .bind(cleanDate, odoValue, Number(formData.get("liters")), odoValue !== null ? 1 : 0, costValue)
       .run();
+    return jsonResponse({ result: "success" });
+  }
+
+  if (type === "switch_profile") {
+    await switchProfile(formData, env);
     return jsonResponse({ result: "success" });
   }
 
