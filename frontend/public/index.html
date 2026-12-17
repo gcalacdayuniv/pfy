@@ -212,6 +212,17 @@
     .seg button:hover { filter: none; }
     .seg button.on { background: var(--card); color: var(--primary); box-shadow: var(--shadow); }
     .h-add { width: auto; min-height: 34px; margin: 0; padding: 0 14px; font-size: 13px; border-radius: 999px; }
+    .g-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 8px; box-shadow: var(--shadow); }
+    .g-item summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; cursor: pointer; font-weight: 700; font-size: 15px; list-style: none; }
+    .g-item summary::-webkit-details-marker { display: none; }
+    .g-item summary em { font-style: normal; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface); color: var(--muted); white-space: nowrap; }
+    .g-body { padding: 0 14px 14px; font-size: 14px; line-height: 1.5; }
+    .g-when { color: var(--primary); font-weight: 600; margin-bottom: 8px; }
+    .g-spec { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--surface); margin-bottom: 8px; font-size: 13px; }
+    .g-body ol { margin: 0; padding-left: 20px; }
+    .g-body li { margin-bottom: 5px; }
+    .g-warn { margin: 8px 0 0; padding: 10px 12px 10px 28px; border-radius: 10px; background: rgba(234,88,12,.12); color: var(--text); font-size: 13px; }
+    .g-page { margin-top: 8px; font-size: 12px; color: var(--muted); }
     .close-modal { position: sticky; top: 0; float: right; z-index: 5; width: 36px; height: 36px; margin: -6px -6px 0 0; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 24px; color: var(--muted); line-height: 1; border-radius: 50%; background: var(--surface); border: none; padding: 0; min-height: 36px; }
     .close-modal:hover { background: var(--track); }
     .modal-content h2 { margin: 0 0 6px 0; font-size: 21px; letter-spacing: -0.02em; }
@@ -260,6 +271,7 @@
       <div class="brand"><img src="/icon.svg" alt="" />Moto Tracker</div>
       <div class="top-actions">
         <button type="button" class="conn" id="connChip" onclick="manualVersionCheck()" aria-label="Check for updates"><i></i><span id="connText">Online</span></button>
+        <button type="button" class="icon-btn" onclick="openGuide()" aria-label="Maintenance guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01"/></svg></button>
         <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch between light and dark mode"></button>
         <button type="button" class="icon-btn" onclick="openMenuModal()" aria-label="Open menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -475,6 +487,19 @@
     </div>
   </div>
 
+  <!-- GUIDE MODAL -->
+  <div class="modal-overlay side-overlay" id="guideModal">
+    <aside class="side-menu" role="dialog" aria-label="Maintenance guide">
+      <div class="side-head">
+        <h2>Maintenance guide</h2>
+        <button type="button" class="close-modal" onclick='closeModal("guideModal")' aria-label="Close">&times;</button>
+      </div>
+      <div class="hint" style="margin:-6px 0 10px 0">From the Honda Click 150i owner's manual. Items marked Dealer have no owner procedure in the manual.</div>
+      <div class="search" style="margin-bottom:10px"><input id="guideSearch" type="search" placeholder="Search guide" oninput="renderGuide(this.value)" autocomplete="off"/></div>
+      <div id="guideList"></div>
+    </aside>
+  </div>
+
   <!-- EDIT CONFIG MODAL -->
   <div class="modal-overlay" id="editCompModal">
     <div class="modal-content">
@@ -554,6 +579,7 @@
         <span style="cursor:pointer; font-size: 20px; margin-left: 10px;" onclick="openEditCompModal()" title="Edit Interval" role="button" aria-label="Edit interval">⚙️</span>
       </h2>
 
+      <button type="button" class="secondary" onclick="openGuideFromComp()" style="margin-top: 12px; font-size: 14px; padding: 10px; min-height: 42px;">How-to guide</button>
       <button type="button" class="secondary" onclick="togglePrevRemark()" style="margin-top: 12px; margin-bottom: 12px; font-size: 14px; padding: 10px; min-height: 42px;">Show Previous Remark</button>
       <div id="prevRemarkText" style="display:none; font-size: 13px; color: var(--muted); background: var(--surface); padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 15px;"></div>
 
@@ -1161,6 +1187,122 @@
       flushQueue();
       updatePinUI();
       renderHonda();
+    }
+
+    // How-to guide. Source: Honda Click 150i (ACB150CBT IN/PH) owner's manual, pp. 63-97 and 132-134.
+    // lvl: "DIY" = owner can do it, "Dealer" = manual says to have the dealer do it.
+    const DEALER = "Dealer";
+    const GUIDE = [
+      { id: "preride", title: "Pre-ride check", re: /^$/, lvl: "DIY", when: "Before every ride", page: "66",
+        steps: ["Fuel level: fill the tank if needed.", "Throttle: opens smoothly and closes fully in all steering positions.", "Engine oil level: add if needed, check for leaks.", "Coolant level: add if needed, check for leaks.", "Brakes: check operation. Front: fluid level and pad wear. Rear: shoe wear and freeplay.", "Lights, indicators and horn all work.", "Side stand ignition cut-off works.", "Tyres: condition and air pressure."] },
+      { id: "oil", title: "Engine Oil", re: /^engine oil$/i, lvl: "DIY check · Dealer change", when: "Replace at 1,000 km, then every 6,000 km. Check the level before rides.", page: "70, 81-84",
+        spec: ["Oil: Honda 4-stroke, SAE 10W-30, JASO T 903 MB, API SG or higher (not “Energy Conserving”)", "Capacity: 0.8 L (draining or oil change)", "Drain bolt torque: 24 N·m · Oil plug: 20 N·m"],
+        steps: ["Idle the engine 3–5 minutes if cold, with the Idling Stop switch at IDLING.", "Turn the ignition off and wait 2–3 minutes.", "Put the scooter on the centre stand on firm, level ground.", "Remove the oil fill cap/dipstick and wipe it clean.", "Insert it until it seats, without screwing it in, then pull it out.", "The oil must be between the upper and lower marks. If it is low, add oil up to the upper mark only.", "Refit the cap securely and wipe up spills.",
+          "Changing the oil (the manual recommends the dealer): drain into a pan from the drain bolt, discard oil at a recycling centre, fit a new sealing washer, tighten the drain bolt to 24 N·m, refill 0.8 L, check the level and check for leaks."],
+        warn: ["Do not overfill or run low on oil.", "Do not mix brands or grades."] },
+      { id: "strainer", title: "Engine Oil Strainer Screen", re: /strainer/i, lvl: DEALER, when: "Clean at 12,000 km, then every 12,000 km.", page: "82-84",
+        spec: ["Oil plug torque: 20 N·m"],
+        steps: ["Done together with an oil change. Requires special tools, so the manual recommends the dealer.", "Remove the oil plug, O-ring, spring and strainer screen and let the oil drain.", "Clean the screen and check the screen and sealing rubber are in good condition.", "Fit a new O-ring with a thin coat of engine oil.", "Reinstall the screen, spring and plug, tighten to 20 N·m, then refill oil and check for leaks."] },
+      { id: "plug", title: "Spark Plug", re: /spark plug/i, lvl: "DIY", when: "Inspect at 6,000 km, replace at 12,000 km, then repeat every 12,000 km.", page: "79-80",
+        spec: ["Plug: NGK CPR9EA-9 or DENSO U27EPR9", "Gap: 0.8–0.9 mm"],
+        steps: ["Put the scooter on the centre stand on level ground.", "Disconnect the spark plug cap.", "Clean dirt from around the plug base.", "Remove the plug with the wrench from the tool kit (under the seat).", "Inspect the electrodes and porcelain for deposits, erosion or carbon fouling. Replace if heavy. Clean a fouled plug with a plug cleaner, otherwise a wire brush.", "Check the gap with a wire feeler gauge. Bend the side electrode carefully if it needs adjusting.", "Check the plug washer is in good condition and thread the plug in by hand to avoid cross-threading.",
+          "Tighten: an old plug 1/8 turn after it seats. A new plug: tighten (NGK 1/2 turn, DENSO 3/4 turn after seating), loosen, then tighten again 1/8 turn.", "Refit the cap without pinching any cables."],
+        warn: ["Use only the recommended plug and heat range. The wrong one can damage the engine.", "A plug that is too loose or too tight can damage the piston or threads."] },
+      { id: "air", title: "Air Cleaner (Air filter)", re: /air (filter|cleaner)/i, lvl: DEALER, when: "Replace at 18,000 km and 36,000 km. Service more often in wet or dusty riding.", page: "75",
+        steps: ["The viscous element must not be air-blown or cleaned. That degrades it and lets dust in.", "Have the dealer replace it."] },
+      { id: "breather", title: "Crankcase Breather", re: /crankcase/i, lvl: "DIY", when: "Clean every 6,000 km. Sooner after rain, full-throttle riding, a wash or a fall.", page: "71, 94",
+        steps: ["Service if deposits are visible in the transparent section of the drain tube.", "Place a container under the breather tube.", "Remove the tube and drain the deposits.", "Reinstall the tube."],
+        warn: ["If the tube overflows, the air filter can get contaminated with oil and the engine will run poorly."] },
+      { id: "throttle", title: "Throttle Operation", re: /throttle operation/i, lvl: "DIY check", when: "Pre-ride, and inspect every 6,000 km.", page: "93",
+        spec: ["Freeplay at the grip flange: 2–6 mm"],
+        steps: ["With the engine off, turn the throttle from fully closed to fully open.", "Do this in all steering positions.", "It must move smoothly, close by itself and have the correct freeplay.", "If it sticks, does not return or the cable is damaged, see the dealer."] },
+      { id: "coolant", title: "Radiator Coolant", re: /coolant/i, lvl: "DIY check · Dealer change", when: "Check the level pre-ride. Inspect every 12,000 km. Replace every 3 years.", page: "71, 85-86",
+        spec: ["Honda PRE-MIX COOLANT, undiluted", "System capacity: 0.48 L"],
+        steps: ["Check with the engine cold, the scooter upright on level ground.", "The level in the reserve tank must be between UPPER and LOWER.", "To add: remove the reserve tank cover (one screw) and the reserve tank cap.", "Add coolant up to UPPER only, then refit the cap and cover.", "A level that keeps dropping, or an empty tank, means a leak. See the dealer.", "Coolant changes: have the dealer do it."],
+        warn: ["Never open the radiator cap while hot. Scalding coolant can spray out. Add only through the reserve tank.", "Do not use tap or mineral water, or coolant not meant for aluminium engines."] },
+      { id: "cooling", title: "Cooling System", re: /cooling system/i, lvl: DEALER, when: "Inspect every 12,000 km.", page: "85",
+        steps: ["Technical item. Have the dealer inspect hoses, radiator and leaks.", "If the high coolant temperature indicator comes on: stop, switch off, let it cool, look for hose leaks (do not start if leaking), then check the reserve tank level."] },
+      { id: "drive", title: "Drive Belt", re: /drive belt/i, lvl: DEALER, when: "Inspect at 12,000 km, replace at 24,000 km, inspect at 36,000 km.", page: "64",
+        steps: ["Technical item. The manual gives no owner procedure, so have the dealer do it."] },
+      { id: "final", title: "Final Drive Oil", re: /final drive/i, lvl: DEALER, when: "Replace every 2 years.", page: "65, 133",
+        spec: ["Capacity: 0.12 L after draining, 0.14 L after disassembly"],
+        steps: ["Replacement needs mechanical skill. The manual gives no owner procedure, so have the dealer do it."] },
+      { id: "idle", title: "Engine Idle Speed / RPM tuning", re: /idle|rpm/i, lvl: DEALER, when: "Inspect at 1,000 km, then every 6,000 km.", page: "64, 133",
+        spec: ["Idle speed: 1,700 ± 100 rpm"], steps: ["Intermediate item. Have the dealer inspect and adjust."] },
+      { id: "valve", title: "Valve Clearance", re: /valve/i, lvl: DEALER, when: "Inspect every 6,000 km.", page: "64", steps: ["Intermediate item. Have the dealer inspect and adjust."] },
+      { id: "fuelline", title: "Fuel Line", re: /fuel line/i, lvl: DEALER, when: "Inspect every 6,000 km.", page: "64", steps: ["Intermediate item. Have the dealer inspect hoses and connections for leaks, cracks and wear."] },
+      { id: "battery", title: "Battery", re: /^battery$/i, lvl: "DIY clean · Dealer replace", when: "Inspect every 6,000 km. Replace when weak (ask the dealer).", page: "67-69, 77-78",
+        spec: ["Maintenance-free: 12 V 5 Ah (GTZ6V; the IN model also accepts YTZ6V)"],
+        steps: ["Ignition off. Remove the screw and battery lid from the step floor.", "Unplug the service coupler from the battery cover guide and remove the battery cover.", "Disconnect the negative (−) terminal first, then positive (+).", "Lift the battery out without dropping the terminal nuts.", "If terminals have white deposits: wash with warm water and wipe clean. If heavily corroded: clean with a wire brush or sandpaper (wear safety glasses).", "Reinstall in reverse order. Connect positive (+) first.", "Check the clock after reconnecting. The anti-theft alarm stays off after a disconnect."],
+        warn: ["Never remove the cap seal strip. It permanently damages a maintenance-free battery.", "Batteries give off explosive hydrogen gas. No sparks or flames.", "Eye or skin contact with electrolyte: rinse with water (eyes 15+ minutes) and see a doctor.", "Dispose of old batteries as your local rules require."] },
+      { id: "fuse", title: "Fuses", re: /fuse/i, lvl: "DIY", when: "When something electrical stops working.", page: "69, 117, 134",
+        spec: ["Main fuse 25 A · Other fuses 10 A"],
+        steps: ["Ignition off.", "Remove the battery lid and pull the fuses out one by one.", "Replace a blown fuse with one of the same rating. Spare fuses are provided.", "A fuse that keeps blowing means an electrical fault. See the dealer."], warn: ["Never use a higher-rated fuse."] },
+      { id: "brakefluid", title: "Brake Fluid", re: /brake fluid/i, lvl: "DIY check · Dealer change", when: "Check pre-ride. Inspect every 6,000 km. Replace every 2 years.", page: "71, 87",
+        spec: ["Honda DOT 3 or DOT 4"],
+        steps: ["Park the scooter upright on level ground.", "Check the front reservoir is horizontal and the fluid is above the LWR mark.", "If it is low, or the lever feels too loose, check pad wear. If the pads are not worn there is likely a leak, so see the dealer.", "Do not add or replace fluid except in an emergency, and use only fresh fluid from a sealed container."],
+        warn: ["Brake fluid damages plastic and paint. Wipe spills off right away.", "If you add fluid, have the brake system checked by the dealer soon."] },
+      { id: "frontpads", title: "Front Brake Pads", re: /front brake|^brake shoes|brake pads/i, lvl: "DIY check · Dealer replace", when: "Inspect pre-ride and every 6,000 km.", page: "88",
+        steps: ["Look at the pad wear indicators from underneath the caliper.", "If a pad is worn down to the indicator, it needs replacing.", "Always replace the left and right pads together, and use Honda Genuine Parts or equivalents."] },
+      { id: "rearshoes", title: "Rear Brake Shoes", re: /rear brake shoe|rear brake shoes/i, lvl: "DIY check · Dealer replace", when: "Inspect pre-ride and every 6,000 km.", page: "91",
+        steps: ["Apply the rear brake fully and watch the arrow on the brake arm.", "If the arrow lines up with the reference mark on the brake panel, the shoes must be replaced.", "Have the dealer do the replacement."] },
+      { id: "rearadj", title: "Rear Brake Adjustment (freeplay)", re: /rear brea?k(e)? adjust|brake adjust/i, lvl: "DIY", when: "Check regularly and adjust when freeplay is off.", page: "88-90",
+        spec: ["Freeplay at the lever tip: 10–20 mm"],
+        steps: ["Put the scooter on the centre stand, front wheel straight ahead.", "Measure how far the lever moves before the brake bites.", "Turn the rear brake adjusting nut half a turn at a time. Make sure its cut-out seats on the brake arm pin.", "Pressing the brake arm there must be a gap between the nut and the arm pin.", "Apply the brake a few times and check the wheel spins freely when released.", "Re-check the lever freeplay. Check the cable for kinks and wear, and lubricate it with cable lube."],
+        warn: ["Do not turn the adjuster past its natural limit.", "If you can't get a correct adjustment, see the dealer."] },
+      { id: "brakesys", title: "Brake System / Brake Lock", re: /^brake system$|brake lock/i, lvl: DEALER, when: "Brake System: 1,000 km, then every 6,000 km. Brake Lock: every 6,000 km.", page: "64-65",
+        steps: ["Intermediate/technical items. The manual gives no owner procedure, so have the dealer inspect them.", "Pre-ride you can still check that both brakes work."] },
+      { id: "side", title: "Side Stand", re: /side stand/i, lvl: "DIY", when: "Inspect pre-ride and every 6,000 km.", page: "92",
+        steps: ["Put the scooter on the centre stand on level ground.", "Check the stand moves smoothly. If it is stiff or squeaky, clean the pivot and grease the pivot bolt.", "Check the spring for damage or lost tension.", "Cut-off test: sit on the scooter, raise the stand, start the engine, then lower the stand all the way. The engine must stop.", "If it doesn't stop, see the dealer."] },
+      { id: "tyres", title: "Tyres / Tyre pressure", re: /tyre|tire|wheel\/tyre|psi/i, lvl: "DIY check · Dealer replace", when: "Check pressure at least monthly (cold) and pre-ride. Inspect every 6,000 km.", page: "72-74, 133",
+        spec: ["Front 90/80-14 · 200 kPa (29 psi)", "Rear 100/80-14 · 225 kPa (33 psi) · same with a passenger", "Min. tread: front 1.5 mm, rear 2.0 mm", "Tubeless bias-ply. Recommended: SRI FT293 / IRC NR87 (front), NR95 (rear)"],
+        steps: ["Measure pressure with a gauge when the tyres are cold.", "Look for cuts, cracks showing cords, nails or objects, bumps or bulges in the sidewalls.", "Look for abnormal wear across the contact surface.", "Check the tread wear indicators. If they show, replace the tyre immediately."],
+        warn: ["Use only tubeless tyres. Never fit a tube.", "Replace with the recommended size and type. Have the dealer do it."] },
+      { id: "wheelbearing", title: "Steering Head Bearings / Suspension / Clutch / Fasteners", re: /steering head|suspension|clutch|nuts|fastener/i, lvl: DEALER, when: "Steering head & Clutch shoes: every 12,000 km. Suspension: every 6,000 km. Nuts/bolts: 1,000 km, then every 12,000 km.", page: "64-65",
+        steps: ["The manual lists these as dealer/technical inspections and gives no owner procedure.", "Warning signs to report: loose or notchy steering, oil on the fork, clutch judder or slip, loose bolts."] },
+      { id: "headlight", title: "Headlight Aim", re: /headlight/i, lvl: "DIY", when: "Inspect every 6,000 km.", page: "95",
+        steps: ["Left and right lights are adjusted the same way.", "Turn the pinion in or out with the Phillips screwdriver from the tool kit to raise or lower the beam.", "Follow local laws and regulations."] },
+      { id: "lights", title: "Lights / Horn", re: /light|horn/i, lvl: "DIY", when: "Pre-ride.", page: "66, 115-117",
+        steps: ["Check the lights, indicators and horn work before each ride.", "All bulbs are LED. If one is out, check the fuses first, then see the dealer."] },
+      { id: "other", title: "Not in the Honda manual", re: /throttle body|cvt|carwash|wheel bearing|fuel filter|carbon|sub harness/i, lvl: "—", when: "Your own items", page: "—",
+        steps: ["Throttle Body, CVT Cleaning, Carbon Cleaner, Fuel filter, Front wheel bearing, Sub harness and Carwash are not covered by the Click 150i manual.", "Follow your mechanic's instructions or the part maker's guidance for these."] }
+    ];
+
+    function guideFor(comp) {
+      for (const g of GUIDE) if (g.re.test(comp)) return g;
+      return null;
+    }
+
+    function renderGuide(q) {
+      q = (q || "").trim().toLowerCase();
+      const list = GUIDE.filter(g => !q || (g.title + " " + (g.steps || []).join(" ")).toLowerCase().includes(q));
+      document.getElementById("guideList").innerHTML = list.length ? list.map(g => {
+        const li = a => (a || []).map(x => `<li>${esc(x)}</li>`).join("");
+        return `<details class="g-item" id="g-${g.id}"><summary><span>${esc(g.title)}</span><em>${esc(g.lvl)}</em></summary><div class="g-body">`
+          + `<div class="g-when">${esc(g.when)}</div>`
+          + (g.spec ? `<div class="g-spec">${g.spec.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "")
+          + `<ol>${li(g.steps)}</ol>`
+          + (g.warn ? `<ul class="g-warn">${li(g.warn)}</ul>` : "")
+          + `<div class="g-page">Manual p. ${esc(g.page)}</div></div></details>`;
+      }).join("") : `<div class="hint">No matching guide.</div>`;
+    }
+
+    function openGuide(comp) {
+      const m = document.getElementById("guideModal");
+      m.style.display = "flex";
+      document.getElementById("guideSearch").value = "";
+      renderGuide("");
+      const g = comp ? guideFor(comp) : null;
+      if (g) {
+        const el = document.getElementById("g-" + g.id);
+        if (el) { el.open = true; setTimeout(() => el.scrollIntoView({ block: "start" }), 60); }
+      }
+    }
+
+    function openGuideFromComp() {
+      const comp = document.getElementById("modalCompTitle").innerText;
+      document.getElementById("compModal").style.display = "none";
+      openGuide(comp);
     }
 
     function openMenuModal() { document.getElementById("menuModal").style.display = "flex"; }
