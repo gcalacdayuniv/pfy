@@ -27,7 +27,7 @@
     :root {
       --bg: #f4f6fb; --card: #ffffff; --surface: #f1f4f9; --text: #0f172a; --muted: #64748b;
       --border: rgba(15,23,42,0.08); --input-bg: #ffffff; --track: #e6ebf3;
-      --primary: #2563eb; --primary-2: #6d28d9; --primary-soft: rgba(37,99,235,0.1);
+      --primary: #2563eb; --primary-soft: rgba(37,99,235,0.1);
       --ok: #10b981; --warn: #f59e0b; --near: #ef4444; --over: #b91c1c; --repl: #ea580c;
       --shadow: 0 1px 2px rgba(15,23,42,0.05), 0 8px 24px -12px rgba(15,23,42,0.12);
       --shadow-lg: 0 24px 60px -20px rgba(15,23,42,0.35);
@@ -237,7 +237,7 @@
     input:disabled { opacity: 0.5; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .btn-container { text-align: center; margin-top: 22px; }
-    button { padding: 14px 28px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: white; border: none; border-radius: 14px; cursor: pointer; font-size: 16px; font-weight: 700; width: 100%; margin-bottom: 10px; min-height: 50px; transition: filter 0.15s, transform 0.1s, background-color 0.15s; }
+    button { padding: 14px 28px; background: var(--primary); color: white; border: none; border-radius: 14px; cursor: pointer; font-size: 16px; font-weight: 700; width: 100%; margin-bottom: 10px; min-height: 50px; transition: filter 0.15s, transform 0.1s, background-color 0.15s; }
     button:active { transform: scale(0.98); }
     button:hover { filter: brightness(1.08); }
     button.secondary { background: var(--surface); color: var(--text); }
@@ -257,6 +257,31 @@
 
     .toast { position: fixed; left: 50%; bottom: calc(28px + var(--safe-bottom)); transform: translate(-50%, 20px); background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 20000; max-width: 90%; box-shadow: var(--shadow-lg); }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .tab[hidden] { display: none; }
+    .app { padding-bottom: calc(96px + var(--safe-bottom)); }
+    .toast { bottom: calc(92px + var(--safe-bottom)); }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr; align-items: center; max-width: 980px; margin: 0 auto; padding: 8px 10px calc(8px + var(--safe-bottom)); background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--border); }
+    .bottom-nav button { margin: 0; padding: 4px 0; min-height: 48px; background: transparent; color: var(--muted); box-shadow: none; border-radius: 12px; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto; }
+    .bottom-nav button:hover { filter: none; background: transparent; color: var(--text); }
+    .bottom-nav button svg { width: 24px; height: 24px; }
+    .bottom-nav button.on { color: var(--primary); }
+    .bottom-nav .nav-add { width: 54px; height: 54px; min-height: 54px; margin: -22px auto 0; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: 0 8px 20px -6px rgba(37,99,235,.6); }
+    .bottom-nav .nav-add:hover { background: var(--primary); color: #fff; }
+    .bottom-nav .nav-add svg { width: 26px; height: 26px; }
+    .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .sum-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
+    .sum-card small { display: block; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .sum-card b { display: block; font-size: 20px; margin-top: 2px; }
+    .sum-card span { font-size: 12px; color: var(--muted); }
+    .entry-row { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 8px; padding: 12px 14px; min-height: 0; text-align: left; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); font-size: 15px; font-weight: 600; }
+    .entry-row:hover { background: var(--card); filter: none; }
+    .entry-row .e-main { flex: 1; min-width: 0; }
+    .entry-row b { display: block; font-size: 15px; }
+    .entry-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .entry-row.pending { opacity: .65; cursor: default; }
+    button.danger { color: #ef4444; }
+    .tell { cursor: pointer; }
     .toast.error { background: #b91c1c; }
 
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -273,12 +298,10 @@
         <button type="button" class="conn" id="connChip" onclick="manualVersionCheck()" aria-label="Check for updates"><i></i><span id="connText">Online</span></button>
         <button type="button" class="icon-btn" onclick="openGuide()" aria-label="Maintenance guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.8M12 17h.01"/></svg></button>
         <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch between light and dark mode"></button>
-        <button type="button" class="icon-btn" onclick="openMenuModal()" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
       </div>
     </div>
 
+    <div id="tab-home" class="tab">
     <section class="hero" onclick="openFuelModal()" role="button" tabindex="0" aria-label="Log fuel" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFuelModal();}">
       <div class="hero-top">
         <div class="hero-left">
@@ -306,7 +329,79 @@
       <select id="statusSelect" class="filter-select" aria-label="Filter by status" onchange="setFilter(this.value)"></select>
     </div>
     <div id="logsContainer" class="logs-grid"></div>
+    </div>
+
+    <div id="tab-trips" class="tab" hidden>
+      <div class="section-head"><h2>Instant trips</h2><button type="button" class="linkbtn" onclick="openInstantModal()">+ Log trip</button></div>
+      <div id="tripSummary" class="sum-grid"></div>
+      <div id="tripList"></div>
+    </div>
+
+    <div id="tab-history" class="tab" hidden>
+      <div class="section-head"><h2>History</h2></div>
+      <div class="seg" style="margin-bottom:10px">
+        <button type="button" id="segFuel" onclick="setHist('fuel')">Fuel</button>
+        <button type="button" id="segMaint" onclick="setHist('maintenance')">Maintenance</button>
+      </div>
+      <div class="toolbar"><div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="histSearch" type="search" placeholder="Search entries" autocomplete="off" aria-label="Search entries" oninput="renderHistory()"/>
+      </div></div>
+      <div id="histList"></div>
+    </div>
   </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Main">
+    <button type="button" data-tab="home" onclick="showTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Home</span></button>
+    <button type="button" data-tab="trips" onclick="showTab('trips')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Trips</span></button>
+    <button type="button" class="nav-add" onclick="openSheet()" aria-label="Add entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" data-tab="history" onclick="showTab('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg><span>History</span></button>
+    <button type="button" onclick="openMenuModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span></button>
+  </nav>
+
+  <!-- ADD SHEET -->
+  <div class="modal-overlay" id="sheetModal">
+    <div class="modal-content">
+      <button type="button" class="close-modal" onclick='closeModal("sheetModal")' aria-label="Close">&times;</button>
+      <h2>Add</h2>
+      <div class="side-list">
+        <button type="button" class="menu-item" onclick="sheetGo(openFuelModal)"><span>Fuel up</span></button>
+        <button type="button" class="menu-item" onclick="sheetGo(openInstantModal)"><span>Instant trip</span></button>
+        <button type="button" class="menu-item" onclick="sheetGo(openPickModal)"><span>Maintenance log</span></button>
+        <button type="button" class="menu-item" onclick="sheetGo(openAddCompModal)"><span>New component</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PICK COMPONENT -->
+  <div class="modal-overlay" id="pickModal">
+    <div class="modal-content">
+      <button type="button" class="close-modal" onclick='closeModal("pickModal")' aria-label="Close">&times;</button>
+      <h2>Which component?</h2>
+      <div class="search" style="margin-bottom:10px"><input id="pickSearch" type="search" placeholder="Search components" autocomplete="off" oninput="renderPick()"/></div>
+      <div id="pickList"></div>
+    </div>
+  </div>
+
+  <!-- EDIT ENTRY -->
+  <div class="modal-overlay" id="entryModal">
+    <div class="modal-content">
+      <button type="button" class="close-modal" onclick='closeModal("entryModal")' aria-label="Close">&times;</button>
+      <h2 id="entryTitle">Edit entry</h2>
+      <form id="entryForm">
+        <input type="hidden" name="kind" id="entryKind" />
+        <input type="hidden" name="id" id="entryId" />
+        <div id="entryFields"></div>
+        <div class="form-group pin-group"><label>PIN Code</label><input name="pin" type="password" pattern="[0-9]*" inputmode="numeric" autocomplete="off"/></div>
+        <div class="btn-container">
+          <button type="submit" id="submitEntryBtn">Save changes</button>
+          <button type="button" class="secondary danger" id="deleteEntryBtn" onclick="deleteEntry()">Delete entry</button>
+        </div>
+      </form>
+      <div id="entryStatus" style="text-align: center; margin-top: 15px; font-size: 14px;"></div>
+    </div>
+  </div>
 
   <!-- MENU MODAL (side menu) -->
   <div class="modal-overlay side-overlay" id="menuModal">
@@ -316,8 +411,6 @@
         <button type="button" class="close-modal" onclick='closeModal("menuModal")' aria-label="Close">&times;</button>
       </div>
       <div class="side-list">
-        <button type="button" class="menu-item" onclick="menuGo(openInstantModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Log Instant trip</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button type="button" class="menu-item" onclick="menuGo(openLedgerModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Instant ledger</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="menuGo(openAddCompModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add New Component</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="copyComponentList()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy component list</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="menuGo(openHondaModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Interval profiles</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -559,13 +652,13 @@
       <button type="button" class="close-modal" onclick='closeModal("fuelModal")' aria-label="Close">&times;</button>
       <h2>Fuel Up</h2>
       <form id="fuelForm">
-        <div class="form-group"><label>Liters Added</label><input name="liters" step="0.01" min="0.01" required type="number" inputmode="decimal"/></div>
+        <div class="form-group"><label>Liters Added</label><input name="liters" step="0.001" min="0.001" required type="number" inputmode="decimal"/></div>
         <div class="form-group">
           <label>Odometer (KM) — leave blank for a booster</label>
           <input id="fuelOdo" name="odometer" type="number" inputmode="numeric"/>
           <div class="hint" id="fuelOdoHint"></div>
         </div>
-        <div class="form-group"><label>Cost (Optional)</label><input name="cost" step="0.01" min="0" type="number" inputmode="decimal" placeholder="Blank if not tracked in Finances"/></div>
+        <div class="form-group"><label>Cost (Optional)</label><input name="cost" step="0.001" min="0" type="number" inputmode="decimal" placeholder="Blank if not tracked in Finances"/></div>
         <div class="form-group pin-group"><label>PIN Code</label><input name="pin" type="password" pattern="[0-9]*" inputmode="numeric" autocomplete="off"/></div>
         <div class="btn-container"><button type="submit" id="submitFuelBtn">Save</button></div>
       </form>
@@ -581,25 +674,14 @@
       <div class="hint" id="instantRate" style="margin:0 0 12px 0"></div>
       <form id="instantForm">
         <input type="hidden" id="instantRateInput" name="rate" />
-        <div class="form-group"><label>Kilometers travelled</label><input id="instantKm" name="km" step="0.1" min="0.1" max="1000" required type="number" inputmode="decimal" oninput="updateInstantPreview()"/></div>
+        <div class="form-group"><label>Kilometers travelled</label><input id="instantKm" name="km" step="0.001" min="0.001" max="1000" required type="number" inputmode="decimal" oninput="updateInstantPreview()"/></div>
         <div class="form-group"><label>Remarks (Optional)</label><input name="remarks" type="text" maxlength="200" autocomplete="off"/></div>
         <div id="instantPreview" style="font-weight:700;margin:4px 0 12px"></div>
         <div class="form-group pin-group"><label>PIN Code</label><input name="pin" type="password" pattern="[0-9]*" inputmode="numeric" autocomplete="off"/></div>
         <div class="btn-container"><button type="submit" id="submitInstantBtn">Save</button></div>
       </form>
       <div id="instantStatus" style="text-align: center; margin-top: 15px; font-size: 14px;"></div>
-      <div id="instantRecent" style="margin-top:14px"></div>
-      <div class="btn-container" style="margin-top:12px"><button type="button" class="secondary" onclick="menuGo2('instantModal', openLedgerModal)">View full ledger</button></div>
-    </div>
-  </div>
 
-  <!-- INSTANT LEDGER MODAL -->
-  <div class="modal-overlay" id="ledgerModal">
-    <div class="modal-content">
-      <button type="button" class="close-modal" onclick='closeModal("ledgerModal")' aria-label="Close">&times;</button>
-      <h2>Instant ledger</h2>
-      <div id="ledgerSummary" class="g-spec" style="margin-bottom:10px"></div>
-      <div id="ledgerList"></div>
     </div>
   </div>
 
@@ -628,7 +710,7 @@
           </select>
         </div>
         <div class="form-group"><label>Current Odometer (KM)</label><input id="compOdo" name="odometer" required type="number" inputmode="numeric"/></div>
-        <div class="form-group"><label>Cost (Optional)</label><input name="cost" step="0.01" min="0" type="number" inputmode="decimal" placeholder="Blank if no cost"/></div>
+        <div class="form-group"><label>Cost (Optional)</label><input name="cost" step="0.001" min="0" type="number" inputmode="decimal" placeholder="Blank if no cost"/></div>
         <div class="form-group"><label>Remarks</label><input type="text" name="remarks" placeholder="Notes..." /></div>
         <div class="form-group pin-group"><label>PIN Code</label><input name="pin" type="password" pattern="[0-9]*" inputmode="numeric" autocomplete="off"/></div>
         <div class="btn-container"><button type="submit" id="submitCompBtn">Submit Record</button></div>
@@ -933,10 +1015,10 @@
         const input = el.querySelector("input");
         if (hasPin) {
           el.style.display = "none";
-          if (input) input.removeAttribute("required");
+          if (input) { input.removeAttribute("required"); input.disabled = true; input.tabIndex = -1; }
         } else {
           el.style.display = "block";
-          if (input) input.setAttribute("required", "required");
+          if (input) { input.setAttribute("required", "required"); input.disabled = false; input.tabIndex = 0; }
         }
       });
     }
@@ -1338,35 +1420,144 @@
       openGuide(comp);
     }
 
-    function menuGo2(from, fn) { document.getElementById(from).style.display = "none"; fn(); }
+    // ---------- Tabs, lists, entry editing ----------
+    let viewData = { fuel: [], maintenance: [], instant: [] };
+    let histKind = "fuel";
+    const nf = n => Number(n).toLocaleString(undefined, { maximumFractionDigits: 3 });
+    const money2 = n => "₱" + (Math.round(Number(n) * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const shortDay = v => { const t = new Date(v); return isNaN(t) ? "" : t.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
 
-    function openLedgerModal() {
-      document.getElementById("ledgerModal").style.display = "flex";
-      const d = lastApiData ? withQueue(lastApiData) : { instant: [], fuel: [] };
-      const rows = d.instant || [];
-      const fuelDate = {};
-      (d.fuel || []).forEach(f => { if (f.id != null) fuelDate[f.id] = f.Date; });
-      const day = v => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-      const m = new Date(); const mk = m.getFullYear() + "-" + m.getMonth();
-      let km = 0, cost = 0, mKm = 0, mCost = 0;
-      rows.forEach(r => {
-        const dt = new Date(r.Date), k = Number(r.Km) || 0, c = Number(r.Cost) || 0;
-        km += k; cost += c;
-        if (dt.getFullYear() + "-" + dt.getMonth() === mk) { mKm += k; mCost += c; }
-      });
-      const f1 = n => (Math.round(n * 10) / 10).toLocaleString();
-      const f2 = n => "₱" + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById("ledgerSummary").innerHTML =
-        `<span>This month: ${f1(mKm)} km · ${f2(mCost)}</span><span>All time: ${rows.length} trips · ${f1(km)} km · ${f2(cost)}</span>`;
-      document.getElementById("ledgerList").innerHTML = rows.length ? rows.map(r => {
-        let src = "Pending upload";
-        if (r.Alloc !== undefined) {
-          let a = []; try { a = JSON.parse(r.Alloc || "[]"); } catch (e) {}
-          src = a.length ? "Fuel " + a.map(([fid, amt]) => (fuelDate[fid] ? new Date(fuelDate[fid]).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "#" + fid) + " −" + f2(Number(amt))).join(", ") : "No fuel cost to deduct";
-        }
-        return `<div class="h-row"><div class="h-main"><b>${f1(Number(r.Km))} km · ${esc(day(r.Date))}</b><small>${f2(Number(r.Rate))}/km${r.Remarks ? " · " + esc(r.Remarks) : ""} · ${esc(src)}</small></div><span class="h-tag">${f2(Number(r.Cost))}</span></div>`;
-      }).join("") : `<div class="hint">No Instant trips yet.</div>`;
+    function showTab(name) {
+      ["home", "trips", "history"].forEach(t => { document.getElementById("tab-" + t).hidden = t !== name; });
+      document.querySelectorAll(".bottom-nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+      window.scrollTo(0, 0);
     }
+    function openSheet() { document.getElementById("sheetModal").style.display = "flex"; }
+    function sheetGo(fn) { document.getElementById("sheetModal").style.display = "none"; fn(); }
+    function tellTap(e, el) { e.stopPropagation(); e.preventDefault(); openCompModal(el.dataset.comp); }
+
+    function openPickModal() {
+      document.getElementById("pickModal").style.display = "flex";
+      document.getElementById("pickSearch").value = "";
+      renderPick();
+    }
+    function renderPick() {
+      const q = document.getElementById("pickSearch").value.trim().toLowerCase();
+      document.getElementById("pickList").innerHTML = renderedCards.filter(c => !q || c.name.toLowerCase().includes(q)).map(c =>
+        `<button type="button" class="entry-row" data-comp="${esc(c.name)}" onclick="pickGo(this)"><div class="e-main"><b>${esc(c.name)}</b></div><span class="h-tag">${esc(c.cls)}</span></button>`).join("") || '<div class="hint">No components.</div>';
+    }
+    function pickGo(el) { document.getElementById("pickModal").style.display = "none"; openCompModal(el.dataset.comp); }
+
+    function renderLists(data) {
+      viewData = data || viewData;
+      renderTrips();
+      renderHistory();
+    }
+
+    function rowHtml(kind, r, title, sub, tag) {
+      const pending = r.id == null;
+      return `<button type="button" class="entry-row${pending ? " pending" : ""}" ${pending ? "disabled" : `onclick="openEntry('${kind}', ${r.id})"`}><div class="e-main"><b>${title}</b><small>${sub}${pending ? " · Pending upload" : ""}</small></div>${tag ? `<span class="h-tag">${tag}</span>` : ""}</button>`;
+    }
+
+    function renderTrips() {
+      const rows = viewData.instant || [];
+      const now = new Date(); let mKm = 0, mCost = 0, km = 0, cost = 0;
+      rows.forEach(r => {
+        const t = new Date(r.Date), k = Number(r.Km) || 0, c = Number(r.Cost) || 0;
+        km += k; cost += c;
+        if (t.getFullYear() === now.getFullYear() && t.getMonth() === now.getMonth()) { mKm += k; mCost += c; }
+      });
+      document.getElementById("tripSummary").innerHTML =
+        `<div class="sum-card"><small>This month</small><b>${money2(mCost)}</b><span>${nf(mKm)} km</span></div>` +
+        `<div class="sum-card"><small>All time</small><b>${money2(cost)}</b><span>${rows.length} trips · ${nf(km)} km</span></div>`;
+      const fuelDate = {};
+      (viewData.fuel || []).forEach(f => { if (f.id != null) fuelDate[f.id] = f.Date; });
+      document.getElementById("tripList").innerHTML = rows.length ? rows.map(r => {
+        let src = "";
+        try {
+          const a = JSON.parse(r.Alloc || "[]");
+          if (r.Alloc !== undefined) src = a.length ? " · From fuel " + a.map(([fid, amt]) => (fuelDate[fid] ? shortDay(fuelDate[fid]).replace(/, \d{4}$/, "") : "#" + fid) + " −" + money2(amt)).join(", ") : " · No fuel cost to deduct";
+        } catch (e) {}
+        return rowHtml("instant", r, `${nf(r.Km)} km · ${esc(shortDay(r.Date))}`, `${money2(r.Rate)}/km${r.Remarks ? " · " + esc(r.Remarks) : ""}${esc(src)}`, money2(r.Cost));
+      }).join("") : '<div class="hint">No Instant trips yet. Tap + Log trip.</div>';
+    }
+
+    function setHist(k) { histKind = k; renderHistory(); }
+
+    function renderHistory() {
+      document.getElementById("segFuel").className = histKind === "fuel" ? "on" : "";
+      document.getElementById("segMaint").className = histKind === "maintenance" ? "on" : "";
+      const q = (document.getElementById("histSearch").value || "").trim().toLowerCase();
+      let html;
+      if (histKind === "fuel") {
+        html = (viewData.fuel || []).filter(r => !q || (shortDay(r.Date) + " " + r.Liters + " " + (r.Odometer || "booster")).toLowerCase().includes(q)).map(r =>
+          rowHtml("fuel", r, `${nf(r.Liters)} L · ${esc(shortDay(r.Date))}`, r.Odometer ? `Odometer ${Number(r.Odometer).toLocaleString()} km` : "Booster (no odometer)", r.Cost ? money2(r.Cost) : "")).join("");
+      } else {
+        const list = (viewData.maintenance || []).slice().sort((a, b) => (b.id ?? 1e12) - (a.id ?? 1e12));
+        html = list.filter(r => !q || (r.Component + " " + r.Action + " " + (r.Remarks || "")).toLowerCase().includes(q)).slice(0, 300).map(r =>
+          rowHtml("maintenance", r, `${esc(r.Component)} · ${esc(r.Action)}`, `${Number(r.Odometer).toLocaleString()} km · ${esc(shortDay(r.Date))}${r.Remarks ? " · " + esc(r.Remarks) : ""}`, r.Cost ? money2(r.Cost) : "")).join("");
+      }
+      document.getElementById("histList").innerHTML = html || '<div class="hint">Nothing here.</div>';
+    }
+
+    function dayInput(v) {
+      const m = String(v || "").match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return m[3] + "-" + m[1] + "-" + m[2];
+      const t = new Date(v);
+      return isNaN(t) ? "" : t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    }
+
+    function openEntry(kind, id) {
+      const r = (viewData[kind] || []).find(x => x.id === id);
+      if (!r) return;
+      document.getElementById("entryKind").value = kind;
+      document.getElementById("entryId").value = id;
+      document.getElementById("entryTitle").innerText = kind === "fuel" ? "Edit fuel entry" : kind === "maintenance" ? "Edit " + r.Component : "Edit Instant trip";
+      const field = (label, html) => `<div class="form-group"><label>${label}</label>${html}</div>`;
+      const v = x => esc(x == null ? "" : String(x));
+      let f = field("Date", `<input name="date" type="date" required value="${dayInput(r.Date)}"/>`);
+      if (kind === "fuel") {
+        f += field("Liters", `<input name="liters" type="number" step="0.001" min="0.001" required inputmode="decimal" value="${v(r.Liters)}"/>`) +
+          field("Odometer (KM) — blank for a booster", `<input name="odometer" type="number" inputmode="numeric" value="${v(r.Odometer)}"/>`) +
+          field("Cost (Optional)", `<input name="cost" type="number" step="0.001" min="0" inputmode="decimal" value="${v(r.Cost)}"/>`);
+      } else if (kind === "maintenance") {
+        const opts = ["Inspect", "Cleaned", "Replaced", "Not Working"].map(a => `<option${a === r.Action ? " selected" : ""}>${a}</option>`).join("");
+        f += field("Action", `<select name="action" required>${opts}</select>`) +
+          field("Odometer (KM)", `<input name="odometer" type="number" required inputmode="numeric" value="${v(r.Odometer)}"/>`) +
+          field("Cost (Optional)", `<input name="cost" type="number" step="0.001" min="0" inputmode="decimal" value="${v(r.Cost)}"/>`) +
+          field("Remarks (Optional)", `<input name="remarks" type="text" value="${v(r.Remarks)}"/>`);
+      } else {
+        f += field("Kilometers travelled", `<input name="km" type="number" step="0.001" min="0.001" max="1000" required inputmode="decimal" value="${v(r.Km)}"/><div class="hint">Cost is recalculated at ${money2(r.Rate)}/km (the rate when it was logged).</div>`) +
+          field("Remarks (Optional)", `<input name="remarks" type="text" maxlength="200" value="${v(r.Remarks)}"/>`);
+      }
+      document.getElementById("entryFields").innerHTML = f;
+      const del = document.getElementById("deleteEntryBtn");
+      del.innerText = "Delete entry"; del.dataset.armed = "";
+      document.getElementById("entryStatus").innerText = "";
+      document.getElementById("entryModal").style.display = "flex";
+      updatePinUI();
+    }
+
+    function deleteEntry() {
+      const del = document.getElementById("deleteEntryBtn");
+      const status = document.getElementById("entryStatus");
+      if (!del.dataset.armed) { del.dataset.armed = "1"; del.innerText = "Tap again to confirm delete"; return; }
+      const pinEl = document.querySelector("#entryForm input[name=pin]");
+      const pin = getValidPin() || pinEl.value;
+      if (pin !== appPin) { status.style.color = "#ef4444"; status.innerText = "Incorrect PIN!"; pinEl.focus(); return; }
+      setValidPin(pin);
+      const params = new URLSearchParams({ type: "entry_delete", kind: document.getElementById("entryKind").value, id: document.getElementById("entryId").value });
+      if (!enqueueSave("entry_delete", params)) { status.style.color = "#ef4444"; status.innerText = "Couldn't store this change on the device."; return; }
+      haptic();
+      showToast("Deleted ✓");
+      closeModal("entryModal");
+      if (lastApiData) renderDashboard(withQueue(lastApiData));
+      flushQueue();
+      updatePinUI();
+    }
+
+    const pinObserver = new MutationObserver(() => updatePinUI());
+    document.querySelectorAll(".modal-overlay").forEach(m => pinObserver.observe(m, { attributes: true, attributeFilter: ["style"] }));
 
     function openInstantModal() {
       document.getElementById("instantModal").style.display = "flex";
@@ -1377,9 +1568,6 @@
         : "No cost per km yet. Log fuel with a cost (2 full tanks) first.";
       document.getElementById("submitInstantBtn").disabled = !costPerKmNow;
       updateInstantPreview();
-      const rec = (lastApiData ? withQueue(lastApiData).instant : null) || [];
-      document.getElementById("instantRecent").innerHTML = rec.slice(0, 5).map(r =>
-        `<div class="h-row"><div class="h-main"><b>${Number(r.Km)} km</b><small>${esc(new Date(r.Date).toLocaleDateString("en-US", { month: "short", day: "numeric" }))}${r.Remarks ? " · " + esc(r.Remarks) : ""}</small></div><span class="h-tag">₱${Number(r.Cost).toFixed(2)}</span></div>`).join("");
       updatePinUI();
       focusFirst("instantModal");
     }
@@ -1488,7 +1676,7 @@
     // ---- Offline save queue ----
     const QUEUE_KEY = "motoPendingSaves";
     let costPerKmNow = null;
-    const QUEUEABLE = new Set(["fuel", "instant", "maintenance", "config_add", "config_edit", "finance_settings", "switch_profile"]);
+    const QUEUEABLE = new Set(["fuel", "instant", "entry_update", "entry_delete", "maintenance", "config_add", "config_edit", "finance_settings", "switch_profile"]);
     let flushing = false;
 
     function loadQueue() {
@@ -1556,6 +1744,24 @@
           d.maintenance.push({ Date: ts, Component: p.get("component"), Action: p.get("action"), Remarks: p.get("remarks"), Odometer: Number(p.get("odometer")), Cost: p.get("cost") || null });
         } else if (item.type === "config_add") {
           if (!d.config.some(c => c.Component === p.get("component"))) d.config.push({ Component: p.get("component"), KM_Interval: Number(p.get("km")), Months_Interval: mo });
+        } else if (item.type === "entry_update" || item.type === "entry_delete") {
+          const kind = p.get("kind"), id = Number(p.get("id"));
+          if (!d[kind]) return;
+          if (item.type === "entry_delete") { d[kind] = d[kind].filter(r => r.id !== id); return; }
+          const row = d[kind].find(r => r.id === id);
+          if (!row) return;
+          const day = p.get("date") || "";
+          const dm = day.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if (dm && typeof row.Date === "string") row.Date = dm[2] + "/" + dm[3] + "/" + dm[1] + " " + (row.Date.split(" ")[1] || "12:00:00");
+          const cst = p.get("cost");
+          if (kind === "fuel") {
+            const odo = p.get("odometer");
+            row.Liters = Number(p.get("liters")); row.Odometer = odo ? Number(odo) : null; row.IsFullTank = odo ? 1 : 0; row.Cost = cst || null;
+          } else if (kind === "maintenance") {
+            row.Action = p.get("action"); row.Odometer = Number(p.get("odometer")); row.Remarks = p.get("remarks") || ""; row.Cost = cst || null;
+          } else {
+            row.Km = Number(p.get("km")); row.Cost = Math.round(row.Km * Number(row.Rate) * 100) / 100; row.Remarks = p.get("remarks") || "";
+          }
         } else if (item.type === "instant") {
           const km = Number(p.get("km")), rate = Number(p.get("rate"));
           d.instant.unshift({ Date: ts, Km: km, Rate: rate, Cost: Math.round(km * rate * 100) / 100, Remarks: p.get("remarks") || "" });
@@ -1667,6 +1873,7 @@
 
     handleFormSubmit("fuelForm", "fuel", "submitFuelBtn", "fuelStatus");
     handleFormSubmit("instantForm", "instant", "submitInstantBtn", "instantStatus");
+    handleFormSubmit("entryForm", "entry_update", "submitEntryBtn", "entryStatus");
     handleFormSubmit("compForm", "maintenance", "submitCompBtn", "compStatus");
     handleFormSubmit("addCompForm", "config_add", "submitAddCompBtn", "addCompStatus");
     handleFormSubmit("editCompForm", "config_edit", "submitEditCompBtn", "editCompStatus");
@@ -1726,7 +1933,7 @@
         return;
       }
       el.innerHTML = lit.map(t =>
-        `<div class="tell ${t.color}" title="${esc(t.name)} — ${t.color === "red" ? "overdue" : "near due"}"><svg viewBox="0 0 24 24" aria-hidden="true">${IND_ICONS[t.icon]}</svg><span>${esc(t.label)}</span></div>`
+        `<div class="tell ${t.color}" role="button" tabindex="0" data-comp="${esc(t.name)}" onclick="tellTap(event,this)" onkeydown="if(event.key==='Enter'||event.key===' ')tellTap(event,this)" title="${esc(t.name)} — ${t.color === "red" ? "overdue" : "near due"}"><svg viewBox="0 0 24 24" aria-hidden="true">${IND_ICONS[t.icon]}</svg><span>${esc(t.label)}</span></div>`
       ).join("");
     }
 
@@ -2007,6 +2214,7 @@
           renderedCards = cards;
           updateHeroStatus(cards);
           renderCards();
+          try { renderLists(data); } catch (e) { console.error(e); }
     }
 
     function loadDashboardData(silent) {

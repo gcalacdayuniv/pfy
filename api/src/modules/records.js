@@ -2,6 +2,7 @@ import { jsonResponse } from "./cors.js";
 import { ensureSchema } from "./schema.js";
 import { saveIndicator } from "./indicators.js";
 import { switchProfile } from "./profiles.js";
+import { allocateInstant, updateEntry, deleteEntry } from "./entries.js";
 
 const ALLOWED_REGULARITY = new Set(["", "Fixed", "Regular", "Occasional", "One-time"]);
 const ALLOWED_NECESSITY = new Set(["", "Need", "Want", "Savings"]);
@@ -130,34 +131,18 @@ export async function handleRecordPost(type, formData, env) {
     if (!Number.isFinite(rate) || rate <= 0 || rate > 100) {
       return jsonResponse({ result: "error", message: "Invalid cost per km" }, 400);
     }
-    const cost = Math.round(km * rate * 100) / 100;
+    const cost = Math.round(Math.round(km * 1000) / 1000 * rate * 100) / 100;
     const remarks = String(formData.get("remarks") || "").trim().slice(0, 200);
     // Lock in which fuel-ups pay for this trip now (newest first), so later fuel-ups or trips never change it.
-    const alloc = [];
-    const fuels = (await env.DB.prepare("SELECT id, Cost FROM FuelLog WHERE Cost IS NOT NULL AND Cost > 0 ORDER BY id DESC").all()).results || [];
-    const used = {};
-    const prior = (await env.DB.prepare("SELECT Alloc FROM InstantLog WHERE Alloc IS NOT NULL").all()).results || [];
-    for (const row of prior) {
-      try {
-        for (const [fid, amt] of JSON.parse(row.Alloc)) used[fid] = (used[fid] || 0) + Number(amt);
-      } catch {
-        // ignore malformed rows
-      }
-    }
-    let need = cost;
-    for (const f of fuels) {
-      if (need <= 0) break;
-      const left = Number(f.Cost) - (used[f.id] || 0);
-      if (left <= 0) continue;
-      const take = Math.round(Math.min(need, left) * 100) / 100;
-      alloc.push([f.id, take]);
-      need = Math.round((need - take) * 100) / 100;
-    }
+    const alloc = await allocateInstant(env, cost);
     await env.DB.prepare("INSERT INTO InstantLog (Date, Km, Rate, Cost, Remarks, Alloc) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(cleanDate, Math.round(km * 10) / 10, rate, cost, remarks, JSON.stringify(alloc))
+      .bind(cleanDate, Math.round(km * 1000) / 1000, rate, cost, remarks, JSON.stringify(alloc))
       .run();
     return jsonResponse({ result: "success" });
   }
+
+  if (type === "entry_update") return updateEntry(formData, env);
+  if (type === "entry_delete") return deleteEntry(formData, env);
 
   if (type === "switch_profile") {
     await switchProfile(formData, env);
