@@ -27,6 +27,14 @@ export async function ensureSchema(env) {
       KM_Interval INTEGER,
       Months_Interval INTEGER
     )`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS InstantLog (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      Date TEXT,
+      Km REAL,
+      Rate REAL,
+      Cost REAL,
+      Remarks TEXT
+    )`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS Settings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       Setting TEXT,

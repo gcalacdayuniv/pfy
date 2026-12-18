@@ -120,6 +120,24 @@ export async function handleRecordPost(type, formData, env) {
     return jsonResponse({ result: "success" });
   }
 
+  if (type === "instant") {
+    // A trip logged as "Instant": km travelled x the fuel cost per km at the time of logging.
+    const km = Number(formData.get("km"));
+    const rate = Number(formData.get("rate"));
+    if (!Number.isFinite(km) || km <= 0 || km > 1000) {
+      return jsonResponse({ result: "error", message: "Invalid km" }, 400);
+    }
+    if (!Number.isFinite(rate) || rate <= 0 || rate > 100) {
+      return jsonResponse({ result: "error", message: "Invalid cost per km" }, 400);
+    }
+    const cost = Math.round(km * rate * 100) / 100;
+    const remarks = String(formData.get("remarks") || "").trim().slice(0, 200);
+    await env.DB.prepare("INSERT INTO InstantLog (Date, Km, Rate, Cost, Remarks) VALUES (?, ?, ?, ?, ?)")
+      .bind(cleanDate, Math.round(km * 10) / 10, rate, cost, remarks)
+      .run();
+    return jsonResponse({ result: "success" });
+  }
+
   if (type === "switch_profile") {
     await switchProfile(formData, env);
     return jsonResponse({ result: "success" });
