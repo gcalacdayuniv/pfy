@@ -87,7 +87,7 @@
     .hero-labelrow { grid-column: 1; grid-row: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; width: 0; min-width: 100%; }
     .hero-labelrow .hero-label { flex: none; }
     .hero-right { grid-column: 2; grid-row: 2; align-self: stretch; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; align-items: flex-end; text-align: right; }
-    .odo { --dh: 1.6em; grid-column: 1; grid-row: 2; justify-self: start; display: inline-flex; gap: 2px; padding: 5px; border-radius: 12px; font-family: var(--mono); font-size: clamp(24px, 12vw, 50px); font-weight: 700; background: linear-gradient(180deg, #3b4252, #0c0f16 40%, #262c3a); box-shadow: 0 0 0 1px #6b7486, 0 0 0 3px #0a0c12, 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(0,0,0,0.9); }
+    .odo { --dh: 1.95em; grid-column: 1; grid-row: 2; justify-self: start; display: inline-flex; gap: 2px; padding: 5px; border-radius: 12px; font-family: var(--mono); font-size: clamp(24px, 12vw, 50px); font-weight: 700; background: linear-gradient(180deg, #3b4252, #0c0f16 40%, #262c3a); box-shadow: 0 0 0 1px #6b7486, 0 0 0 3px #0a0c12, 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 6px rgba(0,0,0,0.9); }
     .drum { position: relative; width: 0.78em; height: var(--dh); overflow: hidden; border-radius: 5px; background: #07080b; color: #f4f4f5; }
     .drum::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.05) 32%, rgba(255,255,255,0.07) 50%, rgba(0,0,0,0.05) 68%, rgba(0,0,0,0.92) 100%); pointer-events: none; }
     .strip { display: block; transform: translateY(calc(var(--d, 0) * var(--dh) * -1)); transition: transform 1.2s cubic-bezier(.15,.8,.2,1); will-change: transform; }
@@ -97,9 +97,9 @@
     .drum.last .strip span { text-shadow: none; }
     .hero-sub { font-size: 12px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .stat { min-width: 0; }
-    .stat .hero-label { font-size: 11px; display: block; }
-    .hero-right .stat:last-child b { transform: translateY(4px); }
-    .stat b { display: block; font-size: clamp(18px, 5.4vw, 24px); font-weight: 700; margin-top: 1px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat .hero-label { font-size: 10px; display: block; }
+    .hero-right .stat:last-child b { transform: translateY(3px); }
+    .stat b { display: block; font-size: clamp(16px, 4.7vw, 20px); font-weight: 700; margin-top: 1px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .telltales { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1); align-items: center; }
     .tell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 36px; font-size: 8px; font-weight: 800; letter-spacing: 0.08em; }
     .tell svg { width: 24px; height: 24px; padding: 4px; border-radius: 8px; background: rgba(0,0,0,0.45); border: 1px solid currentColor; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -108,7 +108,7 @@
     .tell.red svg { animation: tell-blink 1.4s ease-in-out infinite; }
     @keyframes tell-blink { 50% { opacity: 0.45; } }
     .telltales-ok { font-size: 11px; opacity: 0.55; }
-    @media (max-width: 380px) { .odo { font-size: 10.5vw; } .stat b { font-size: 5.1vw; } }
+    @media (max-width: 380px) { .odo { font-size: 10.5vw; } .stat b { font-size: 4.4vw; } }
 
     /* Section header + chips */
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 4px 0; flex-wrap: wrap; }
@@ -287,6 +287,7 @@
         </div>
         <div class="hero-right">
           <div class="stat"><span class="hero-label">Avg km/L</span><b id="avgCons">--</b></div>
+          <div class="stat"><span class="hero-label">Cost / km</span><b id="costKm">--</b></div>
           <div class="stat"><span class="hero-label">Est. range</span><b id="estRange">--</b></div>
         </div>
       </div>
@@ -1820,6 +1821,14 @@
                 const avg = dist / totalLiters;
                 document.getElementById("avgCons").innerText = avg.toFixed(2);
 
+                // Avg fuel cost per km: average price per litre over the same window (only entries with a cost), divided by km/L.
+                let costSum = 0, costLiters = 0;
+                for (let k = latestIdx; k < oldestIdx; k++) {
+                  const c = parseFloat(fData[k].Cost), l = parseFloat(fData[k].Liters);
+                  if (c > 0 && l > 0) { costSum += c; costLiters += l; }
+                }
+                document.getElementById("costKm").innerText = costLiters > 0 ? "₱" + (costSum / costLiters / avg).toFixed(2) : "--";
+
                 let boosterLiters = 0;
                 for (let j = 0; j < latestIdx; j++) {
                   boosterLiters += parseFloat(fData[j].Liters || 0);
@@ -1827,15 +1836,18 @@
                 document.getElementById("estRange").innerText = Math.round((5.5 + boosterLiters) * avg - 4).toLocaleString() + " km";
               } else {
                 document.getElementById("avgCons").innerText = "Math Err";
+                document.getElementById("costKm").innerText = "--";
                 document.getElementById("estRange").innerText = "Math Err";
               }
             } else {
               document.getElementById("avgCons").innerText = "Need 2 Full";
+              document.getElementById("costKm").innerText = "--";
               document.getElementById("estRange").innerText = "Need 2 Full";
             }
           } else {
             document.getElementById("lastFullDate").innerText = "--";
             document.getElementById("avgCons").innerText = "No Data";
+            document.getElementById("costKm").innerText = "--";
             document.getElementById("estRange").innerText = "No Data";
           }
 
