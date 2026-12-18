@@ -95,7 +95,8 @@ CREATE TABLE InstantLog (
   Km REAL,
   Rate REAL,   -- fuel cost per km when logged
   Cost REAL,   -- Km * Rate
-  Remarks TEXT
+  Remarks TEXT,
+  Alloc TEXT   -- JSON [[fuelId, amount], ...] locked at logging time
 );
 
 CREATE TABLE Settings (
@@ -123,7 +124,7 @@ CREATE TABLE Settings (
 ### Backend (`api/`)
 - **CORS:** Every response (including `OPTIONS` preflight with status `204` and error responses) must include CORS headers.
 - **Moto Tracker POST (`/` with form-encoded body):** Requests arrive as `FormData` / `application/x-www-form-urlencoded` with a `type` field (`maintenance`, `fuel`, `config_add`, `config_edit`, `change_pin`, `finance_settings`, `switch_profile`, `instant`).
-- **My Finances POST (`/` with `Content-Type: application/json`, or `/finance`):** Strictly read-only, tokenless. Answers `OPTIONS` with `204`, verifies `POST` JSON `action === "ProfessionalFinanceDashboard"`, and returns only `FuelLog` and `MaintenanceLog` rows where `Cost > 0` (max 5,000 rows), with resolved `main_group`, `sub_groups` (up to 5 levels, or `sub_group` if 1), `notes` (from `MaintenanceLog.Remarks` when non-empty), and `regularity`/`necessity` (per-component overrides take precedence over maintenance defaults). Also returns every `InstantLog` row as an expense with `project_name: "Instant"`, `main_group: "Instant"`, `sub_groups: ["Transportation", "Gas"]` (amount = km × cost/km stored at logging time) and deducts the same total from the fuel purchases that funded it (latest fuel on/before the trip first), so total fuel spend is unchanged. Fuel/maintenance rows never send `project_name`.
+- **My Finances POST (`/` with `Content-Type: application/json`, or `/finance`):** Strictly read-only, tokenless. Answers `OPTIONS` with `204`, verifies `POST` JSON `action === "ProfessionalFinanceDashboard"`, and returns only `FuelLog` and `MaintenanceLog` rows where `Cost > 0` (max 5,000 rows), with resolved `main_group`, `sub_groups` (up to 5 levels, or `sub_group` if 1), `notes` (from `MaintenanceLog.Remarks` when non-empty), and `regularity`/`necessity` (per-component overrides take precedence over maintenance defaults). Also returns every `InstantLog` row as an expense with `project_name: "Instant"`, `main_group: "Instant"`, `sub_groups: ["Transportation", "Gas"]` (amount = km × cost/km stored at logging time) and deducts the same amount from the newest fuel purchases with remaining cost. That allocation (`InstantLog.Alloc`, JSON `[[fuelId, amount], ...]`) is locked in when the trip is logged, so later fuel-ups or trips never change earlier deductions; total fuel spend is unchanged. Fuel/maintenance rows never send `project_name`.
 - **New Features:** Add new domain handlers as dedicated files inside `api/src/modules/` and wire them through `api/src/index.js`.
 
 ### Frontend (`frontend/`)

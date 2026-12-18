@@ -52,5 +52,10 @@ export async function ensureSchema(env) {
     await env.DB.prepare("ALTER TABLE MaintenanceLog ADD COLUMN Cost REAL").run();
   }
 
+  const instCols = await env.DB.prepare("PRAGMA table_info(InstantLog)").all();
+  if (!instCols.results.some(c => c.name === "Alloc")) {
+    await env.DB.prepare("ALTER TABLE InstantLog ADD COLUMN Alloc TEXT").run();
+  }
+
   schemaReady = true;
 }

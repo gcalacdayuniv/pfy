@@ -199,7 +199,7 @@ export async function handleFinanceRequest(request, env) {
     let instantRows = [];
     try {
       const instRes = await env.DB.prepare(
-        "SELECT id, Date, Km, Rate, Cost FROM InstantLog WHERE Cost IS NOT NULL AND Cost > 0 ORDER BY id DESC LIMIT ?"
+        "SELECT id, Date, Km, Rate, Cost, Alloc FROM InstantLog WHERE Cost IS NOT NULL AND Cost > 0 ORDER BY id DESC LIMIT ?"
       )
         .bind(MAX_TRANSACTIONS)
         .all();
@@ -231,6 +231,7 @@ export async function handleFinanceRequest(request, env) {
         financeConfig.fuel,
         DEFAULT_GROUPS.fuel
       );
+      tx._id = r.id;
       tx._ts = timeOf(r.Date);
       tx._left = amount;
       tx._moved = 0;
@@ -273,9 +274,27 @@ export async function handleFinanceRequest(request, env) {
 
     for (const inst of instants) {
       let need = inst.cost;
+      let stable = null;
+      try {
+        stable = inst.r.Alloc ? JSON.parse(inst.r.Alloc) : null;
+      } catch {
+        stable = null;
+      }
+      if (Array.isArray(stable)) {
+        // Allocation was locked in when the trip was logged.
+        for (const [fid, amt] of stable) {
+          const f = fuelTx.find(x => x._id === fid);
+          const take = f ? Math.min(Number(amt), f._left) : 0;
+          if (take > 0) {
+            f._left -= take;
+            f._moved += take;
+          }
+        }
+        need = 0;
+      }
       const before = fuelTx.filter(f => f._ts <= inst.ts).sort((a, b) => b._ts - a._ts);
       const after = fuelTx.filter(f => f._ts > inst.ts).sort((a, b) => a._ts - b._ts);
-      for (const f of [...before, ...after]) {
+      for (const f of need > 0 ? [...before, ...after] : []) {
         if (need <= 0) break;
         const take = Math.min(need, f._left);
         if (take <= 0) continue;
@@ -308,6 +327,7 @@ export async function handleFinanceRequest(request, env) {
     for (const f of fuelTx) {
       const left = Math.round(f._left * 100) / 100;
       const moved = Math.round(f._moved * 100) / 100;
+      delete f._id;
       delete f._ts;
       delete f._left;
       delete f._moved;

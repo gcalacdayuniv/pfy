@@ -317,6 +317,7 @@
       </div>
       <div class="side-list">
         <button type="button" class="menu-item" onclick="menuGo(openInstantModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Log Instant trip</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="menu-item" onclick="menuGo(openLedgerModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Instant ledger</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="menuGo(openAddCompModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add New Component</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="copyComponentList()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy component list</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="menu-item" onclick="menuGo(openHondaModal)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Interval profiles</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -588,6 +589,17 @@
       </form>
       <div id="instantStatus" style="text-align: center; margin-top: 15px; font-size: 14px;"></div>
       <div id="instantRecent" style="margin-top:14px"></div>
+      <div class="btn-container" style="margin-top:12px"><button type="button" class="secondary" onclick="menuGo2('instantModal', openLedgerModal)">View full ledger</button></div>
+    </div>
+  </div>
+
+  <!-- INSTANT LEDGER MODAL -->
+  <div class="modal-overlay" id="ledgerModal">
+    <div class="modal-content">
+      <button type="button" class="close-modal" onclick='closeModal("ledgerModal")' aria-label="Close">&times;</button>
+      <h2>Instant ledger</h2>
+      <div id="ledgerSummary" class="g-spec" style="margin-bottom:10px"></div>
+      <div id="ledgerList"></div>
     </div>
   </div>
 
@@ -1324,6 +1336,36 @@
       const comp = document.getElementById("modalCompTitle").innerText;
       document.getElementById("compModal").style.display = "none";
       openGuide(comp);
+    }
+
+    function menuGo2(from, fn) { document.getElementById(from).style.display = "none"; fn(); }
+
+    function openLedgerModal() {
+      document.getElementById("ledgerModal").style.display = "flex";
+      const d = lastApiData ? withQueue(lastApiData) : { instant: [], fuel: [] };
+      const rows = d.instant || [];
+      const fuelDate = {};
+      (d.fuel || []).forEach(f => { if (f.id != null) fuelDate[f.id] = f.Date; });
+      const day = v => new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      const m = new Date(); const mk = m.getFullYear() + "-" + m.getMonth();
+      let km = 0, cost = 0, mKm = 0, mCost = 0;
+      rows.forEach(r => {
+        const dt = new Date(r.Date), k = Number(r.Km) || 0, c = Number(r.Cost) || 0;
+        km += k; cost += c;
+        if (dt.getFullYear() + "-" + dt.getMonth() === mk) { mKm += k; mCost += c; }
+      });
+      const f1 = n => (Math.round(n * 10) / 10).toLocaleString();
+      const f2 = n => "₱" + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("ledgerSummary").innerHTML =
+        `<span>This month: ${f1(mKm)} km · ${f2(mCost)}</span><span>All time: ${rows.length} trips · ${f1(km)} km · ${f2(cost)}</span>`;
+      document.getElementById("ledgerList").innerHTML = rows.length ? rows.map(r => {
+        let src = "Pending upload";
+        if (r.Alloc !== undefined) {
+          let a = []; try { a = JSON.parse(r.Alloc || "[]"); } catch (e) {}
+          src = a.length ? "Fuel " + a.map(([fid, amt]) => (fuelDate[fid] ? new Date(fuelDate[fid]).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "#" + fid) + " −" + f2(Number(amt))).join(", ") : "No fuel cost to deduct";
+        }
+        return `<div class="h-row"><div class="h-main"><b>${f1(Number(r.Km))} km · ${esc(day(r.Date))}</b><small>${f2(Number(r.Rate))}/km${r.Remarks ? " · " + esc(r.Remarks) : ""} · ${esc(src)}</small></div><span class="h-tag">${f2(Number(r.Cost))}</span></div>`;
+      }).join("") : `<div class="hint">No Instant trips yet.</div>`;
     }
 
     function openInstantModal() {
